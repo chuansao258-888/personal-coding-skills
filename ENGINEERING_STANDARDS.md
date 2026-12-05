@@ -357,6 +357,60 @@ performed.
 - Mark planned, historical, cancelled, diagnostic, and unverified work
   honestly.
 
+### DOC-02 One Home Per Rule
+
+- Every behaviour rule, ruling, and interface decision has exactly one home:
+  the module contract or interface spec that owns it. Plans, reviews, and
+  other documents link to that home by rule ID instead of restating it.
+- Rule IDs are stable: never renumber or reuse one. A changed rule keeps its
+  ID and records the date, reason, and source of the change; a removed rule
+  is marked superseded and points to its successor.
+- When a review round produces rulings, fold them into the owning contract
+  before implementation; the plan keeps only the decision log and links.
+
+### DOC-03 Typed Documents In A Predictable Layout
+
+- Keep one purpose per document: plan (one feature or phase, temporary),
+  module contract or architecture (current truth, permanent), interface spec
+  (wire or IPC contract), runbook or guide, decision record, and archive.
+- Place them in a documented layout (for example `docs/plans/`,
+  `docs/architecture/modules/`, `specs/`, `docs/archive/`) and keep an index
+  page per folder. Run logs, scratch notes, and transcripts stay out of the
+  documentation tree.
+- Name files by subject in kebab-case, not by date or author.
+
+### DOC-04 Status And Provenance On Every Living Document
+
+- Start each plan and contract with one status line: PLANNED, IN REVIEW,
+  IMPLEMENTED (commit), VERIFIED-LIVE (evidence), DONE, CANCELLED, or
+  ARCHIVED, plus the date. Update it in the same change that moves the state.
+- Every ruling records its date, who decided, the user's words when the user
+  decided, and evidence by `path:line`, command output, or measurement.
+  Separate verified facts from assumptions and open questions.
+- Never present planned, cancelled, or unverified work as current behaviour.
+
+### DOC-05 Write For The Next Reader
+
+- Lead with the current state and the decision; history goes below or into
+  the archive. Prefer tables for rules (ID, MUST, test) and short prose for
+  reasons.
+- Keep a document under about 600 lines; split by subject when it grows.
+- Use plain words and the product's vocabulary, define abbreviations once,
+  and cite code by `path:line`. Do not paste logs, transcripts, or secrets.
+- Every relative link and path reference must resolve; check them before
+  handoff.
+
+### DOC-06 Archive, Never Silently Delete
+
+- Move outdated, superseded, or finished documents to the archive folder
+  with an index entry (date, reason, successor) and repoint every inbound
+  link in the same change.
+- Delete a document only when it never held decisions or evidence (for
+  example a scratch draft), and say so in the change description.
+- Review the documentation tree at each release or milestone: archive what
+  is DONE or SUPERSEDED, fix drift between contracts and code, and remove
+  duplicated rulings.
+
 ### CHANGE-01 Cleanup Is Part Of The Change
 
 - Remove superseded code, duplicate rules, dead branches, stale configuration,

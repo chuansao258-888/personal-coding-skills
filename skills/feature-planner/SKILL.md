@@ -30,7 +30,7 @@ Return blocking questions with options and a recommendation. Never present `Opti
 2. Pass the common gates; inspect the current code and its authoritative implementation before naming files.
 3. Inspect any reference separately; separate reusable ideas from incompatible assumptions.
 4. Write the behaviour contract, acceptance IDs, Architecture Contract, and phases.
-5. Write or update the plan and implementation documents; hand off to review.
+5. Write or update the plan and implementation documents (status line, rules written in the owning contract and linked from the plan, dated decision log — `DOC-02`–`DOC-05`); hand off to review.
 
 ## What the plan must contain
 

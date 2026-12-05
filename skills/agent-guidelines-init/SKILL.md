@@ -197,6 +197,7 @@ Include the repository's actual:
 - Documentation localization or pairing rules when the repo has them.
 - A rule that project documents must be updated in every required language when the repository has bilingual or localized documentation.
 - A rule that architecture, schema, pipeline, agent behavior, evaluation, or workflow changes must update the corresponding Markdown documentation in the same phase.
+- The documentation layout, document types, status lines, one-home rule, and archive policy from `DOC-02`–`DOC-06`; use [the documentation standard](references/documentation-standard.md) for the folder layout and templates.
 - Rules for generated outputs, scratch files, caches, private notes, and `.gitignore`.
 - Repository-initialization and AI-coding-ignore status: whether `git init` was
   required, which baseline patterns are covered, and which tracked AI files are
