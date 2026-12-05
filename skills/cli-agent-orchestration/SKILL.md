@@ -76,6 +76,17 @@ Loose rulings produce code that passes tests with the wrong approach. Before any
 - Respect the user's cap on parallel executors and check free memory first; after a host reap, inspect each worktree before re-dispatching and kill orphans.
 - Unattended goals: keep the dispatch → review → merge loop going at the user's parallelism cap, decide per the delegation rule, and resume after quota refreshes instead of stopping.
 
+## Maximize parallelism
+
+Idle capacity is the most common cause of a slow task. Run as many executors as the user's cap, the machine and file disjointness allow, and keep every lane busy:
+
+- **Plan for lanes.** Split queued work into slices with disjoint file sets (backend, a feature folder, shared components, CSS, docs). When one slice must wait for another's shared files (an app shell, command registration), start the parts that don't, and schedule the rest right after that merge.
+- **Refill at once.** When an executor finishes, review it and dispatch the next slice in the same turn; never leave a lane empty while you wait for a long run.
+- **Gate resources, not lanes.** Memory and CPU limits belong to the build lock (compile slots, a free-memory gate, capped build jobs and test workers), so lanes that only edit or run light tests never wait. Keep a background watch that stops new dispatches and drops back to the safe cap when free memory falls below a set floor or a reap happens.
+- **Keep builds warm.** A new worktree takes over the warm build directory of the branch it starts from (hand-over only; two worktrees never alternate on one directory), so no task compiles every dependency from scratch.
+- **Verify once per batch.** Executors iterate with targeted tests and run their full list once at the end; the orchestrator integrates several finished branches and runs one full verification. Timing assertions use best-of-N with headroom so parallel load cannot flake them.
+- **Ask before raising a user cap.** When resources allow more lanes than the user's cap, propose the higher number with the free-memory figure; the user decides.
+
 ## Batch verification
 
 Parallel executors run only targeted checks: lint, tests of every package they touched (all of it, not just the edited files), type check, touched UI specs. The orchestrator merges finished branches into one integration branch as they arrive, pre-compiles it while the last executor works, and runs the full verification once on the combined tree. A change that regenerates shared types or IPC bindings is verified on every stack it touches.
