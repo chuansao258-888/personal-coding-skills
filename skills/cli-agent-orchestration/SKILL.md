@@ -127,5 +127,6 @@ Executor reports and green tests are leads, not evidence. An executor's "fixed /
 
 - Rebase onto the current mainline, re-verify, then fast-forward. Move secondary refs (e.g. a local release branch) once at the end of the task, not after every merge. Follow the repository's commit and publication policy.
 - After a verified merge, delete the task branch and its worktree (keep reference branches; never delete unmerged work without confirmation).
+- **Clean up only what you created.** Other orchestrator sessions may share the repository and the worktree folder. Track every worktree, branch, build directory and background process you create by name, and remove only those. Before any cleanup, list the repository's worktrees and the other running agent sessions; leave anything you did not create and report it to the user. Never delete a shared parent folder wholesale (`rm -rf`, `rd /s /q`) while it may still hold another session's worktree — remove the folder only when no other worktree remains in it.
 - After a read-only audit, confirm no writes occurred.
 - Report what ran, what you verified, the decisions you made, what remains, and which claims are still unverified.
