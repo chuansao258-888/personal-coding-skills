@@ -86,6 +86,10 @@ Idle capacity is the most common cause of a slow task. Run as many executors as 
 - **Gate resources, not lanes.** Memory and CPU limits belong to the build lock (compile slots, a free-memory gate, capped build jobs and test workers), so lanes that only edit or run light tests never wait. Keep a background watch that stops new dispatches and drops back to the safe cap when free memory falls below a set floor or a reap happens.
 - **Keep builds warm.** A new worktree takes over the warm build directory of the branch it starts from (hand-over only; two worktrees never alternate on one directory), so no task compiles every dependency from scratch.
 - **Verify once per batch.** Executors iterate with targeted tests and run their full list once at the end; the orchestrator integrates several finished branches and runs one full verification. Timing assertions use best-of-N with headroom so parallel load cannot flake them.
+- **Decide by files, never by topic.** "Both touch history / search / the player" is not a conflict. Before writing *wait*, *after X merges*, *next round* or *then dispatch*, list the files the queued work will edit and the files every running lane is editing right now (its remaining steps, not its whole task). Disjoint → dispatch now in its own worktree and integrate later (merge or cherry-pick). Overlap only in files the queued work replaces anyway → also dispatch now; resolve at integration.
+- **Name the blocker.** Any "wait for X" in a plan, report or to-do must name the shared file that forces it. If you cannot name one, there is no blocker — dispatch.
+- **Review findings are lanes.** Defects you find while an executor is still running go to a parallel fix lane when they touch files that lane is not editing; do not queue them as the next round of the same session.
+- **End-of-turn check.** Before ending a turn: if running lanes < cap and any queued or known work exists, either dispatch it or state the file conflict that prevents it.
 - **Ask before raising a user cap.** When resources allow more lanes than the user's cap, propose the higher number with the free-memory figure; the user decides.
 
 ## Batch verification
