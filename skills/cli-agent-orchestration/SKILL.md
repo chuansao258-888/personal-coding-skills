@@ -22,7 +22,7 @@ The whole skill in fifteen lines; each points to its section.
 9. **Snapshot at every hand-off.** Uncommitted work dies with its folder; WIP commits on the task branch survive. → Choose an executor
 10. **Stop waste early.** Interrupt runs whose outcome is already decided, and make long measurements append to a file as they go. → Run and monitor
 11. **Reports are leads, not evidence.** Read the raw log, read the core logic rule by rule, and compare screenshots with the approved design. → Review and accept
-12. **Verify in tiers.** Executors run targeted checks, you run a pre-merge set on the integrated result, and the full suite runs once before release. → Batch verification
+12. **Write everything, then verify once.** In a multi-lane round, executors only type-check and run the unit tests of the files they touched; you merge all lanes and run one combined check; the full suite runs once before release. → Batch verification
 13. **Triage every failure.** Regression, outdated test, pre-existing on base, or flake. Executors never loosen a test. → Batch verification
 14. **Ask only for real decisions.** Pushing, publishing, real-data changes and reversals of the user's decisions need the user. Decide the rest and report it. → Roles
 15. **Leave only what you found.** Clean up exactly what you created, never a shared folder wholesale. → Close
@@ -128,7 +128,9 @@ Idle capacity is the most common cause of a slow task. Run as many executors as 
 
 ## Batch verification
 
-Parallel executors run only targeted checks: lint and tests of the packages they touched (all of it, not just the edited files), type check, touched UI specs — never workspace-wide lint or test runs unless the task changes workspace-wide code. Before each merge the orchestrator runs the touched tests plus a small fixed smoke set; for a shared component or contract it widens that set to the specs that exercise the shared piece (search for its users) instead of running everything. The full suite runs **once per round, right before release or publishing** — never per merge, not even for shared components, migrations or IPC changes. A change that regenerates shared types or IPC bindings is still verified on every stack it touches.
+**Write everything first, then verify once.** In a round with several lanes, executors run only the type check and the unit tests of the files they touched — no full unit suite, no end-to-end specs, no screenshots unless the task is visual. When every lane of the round is written, merge them into one integration branch and run a single combined check: the full unit suite, every end-to-end spec the lanes touched plus the smoke set, at each required width, and the compiled-language checks if that code changed. Attribute each failure by file ownership and send it to the owning lane; its fix round reruns only the failed targets. Per-lane full runs repeat the same work, multiply memory pressure (parallel test runners and browsers are a common cause of host low-memory kills) and delay every lane. A lane that edits compiled code still runs that package's own tests, because they are cheap compared with a full build-and-test cycle and catch compile errors before integration.
+
+Parallel executors run only targeted checks: lint and tests of the packages they touched (all of it, not just the edited files), type check — never workspace-wide lint or test runs unless the task changes workspace-wide code. Before each merge the orchestrator runs the touched tests plus a small fixed smoke set; for a shared component or contract it widens that set to the specs that exercise the shared piece (search for its users) instead of running everything. The full suite runs **once per round, right before release or publishing** — never per merge, not even for shared components, migrations or IPC changes. A change that regenerates shared types or IPC bindings is still verified on every stack it touches.
 
 Triage each failure of the full run:
 
