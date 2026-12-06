@@ -90,7 +90,7 @@ Idle capacity is the most common cause of a slow task. Run as many executors as 
 
 ## Batch verification
 
-Parallel executors run only targeted checks: lint, tests of every package they touched (all of it, not just the edited files), type check, touched UI specs. The orchestrator merges finished branches into one integration branch as they arrive, pre-compiles it while the last executor works, and runs the full verification once on the combined tree. A change that regenerates shared types or IPC bindings is verified on every stack it touches.
+Parallel executors run only targeted checks: lint and tests of the packages they touched (all of it, not just the edited files), type check, touched UI specs — never workspace-wide lint or test runs unless the task changes workspace-wide code. Before each merge the orchestrator runs the touched tests plus a small fixed smoke set; for a shared component or contract it widens that set to the specs that exercise the shared piece (search for its users) instead of running everything. The full suite runs **once per round, right before release or publishing** — never per merge, not even for shared components, migrations or IPC changes. A change that regenerates shared types or IPC bindings is still verified on every stack it touches.
 
 Triage each failure of the full run:
 
