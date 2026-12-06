@@ -7,6 +7,26 @@ description: Orchestrate CLI coding agents (Codex, Claude Code, Qwen Code, Qoder
 
 The current agent is the orchestrator. Follow the user's instructions, the repository's guidance, and the task contract. Project-specific models, build locks, and checkpoint rules belong in the repository.
 
+## Core rules
+
+The whole skill in fifteen lines; each points to its section.
+
+1. **You own the thinking; executors own the typing.** Plans, specs, rulings and acceptance are yours. Executors code, fix, verify and critique. → Roles
+2. **Restate before you design.** When a user's term can mean two things, confirm the reading in one line before building on it. → Roles
+3. **Contract before code.** Every dispatch rests on written behaviour rules with stable IDs and named tests, a backend design and a performance contract. → Before dispatch
+4. **Decide cheap things while planning.** Settle query plans with EXPLAIN, check visual direction with a static demo, and check reuse by reading the code. Measure at scale only once, for the chosen option. → Before dispatch
+5. **Attack the plan before building it.** One read-only adversarial review; you verify and rule every finding. → Before dispatch
+6. **Split by structure, never by line count.** One responsibility per file; size is only a review signal. → Before dispatch
+7. **Parallelise by files, not by topic.** Disjoint file sets run now in separate worktrees; an interface contract lets frontend and backend run at the same time. → Maximize parallelism
+8. **Name every test and every ruling in the dispatch.** Executors under-deliver whatever is left unnamed. → Dispatch
+9. **Snapshot at every hand-off.** Uncommitted work dies with its folder; WIP commits on the task branch survive. → Choose an executor
+10. **Stop waste early.** Interrupt runs whose outcome is already decided, and make long measurements append to a file as they go. → Run and monitor
+11. **Reports are leads, not evidence.** Read the raw log, read the core logic rule by rule, and compare screenshots with the approved design. → Review and accept
+12. **Verify in tiers.** Executors run targeted checks, you run a pre-merge set on the integrated result, and the full suite runs once before release. → Batch verification
+13. **Triage every failure.** Regression, outdated test, pre-existing on base, or flake. Executors never loosen a test. → Batch verification
+14. **Ask only for real decisions.** Pushing, publishing, real-data changes and reversals of the user's decisions need the user. Decide the rest and report it. → Roles
+15. **Leave only what you found.** Clean up exactly what you created, never a shared folder wholesale. → Close
+
 ## Roles
 
 | Role | Owns |
@@ -15,6 +35,8 @@ The current agent is the orchestrator. Follow the user's instructions, the repos
 | Executor | Bounded coding, bug fixing, verification, and read-only plan or code review. Reports evidence, deviations, and design gaps; never sets scope, rules on design, or accepts its own work. |
 
 **Direct small edits.** The orchestrator may itself make a change of roughly ten lines or fewer that implements a ruling it already wrote, or that only aligns tests with a recorded ruling — a full dispatch (worktree, prompt, run, review, cleanup) costs more than the change and adds risk. Anything larger, or any new behaviour, goes to an executor. Verify direct edits exactly as executor work.
+
+**Restate ambiguous requests.** When a user's word has two plausible readings ("external" = an external program, or = outside the current feature?), restate your reading in one line, or ask, before designing or asking follow-up questions on top of it. A question built on a wrong reading costs a round trip and erodes trust.
 
 Write plans and specs yourself; an executor may only critique them. When the user delegates decisions ("decide, report afterwards"), decide conservatively, record the ruling with its date and evidence in the plan, and report it. Still ask before irreversible actions on real data, installs, publishing or pushing, and anything that reverses an explicit user decision.
 
@@ -53,7 +75,9 @@ Loose rulings produce code that passes tests with the wrong approach. Before any
 5. **Backend and performance before dispatch.** Behaviour rules alone are not a plan. Write the backend design: the data flow per user action; the exact tables, queries and indexes, new or reused; the IPC/API shapes, with fields, validation and errors; the existing functions to reuse, by name; the external operations called; the file layout. Write a performance contract: a latency budget per visible step; how each budget is met (local-first reads, batch limits, query shape and index, cache layers and keys, network calls per action including pagination, cancellation of stale work); worst-case sizes; a named test or measurement per budget. Add the open risks with their fallbacks. Tell the user the plan exists before dispatching.
 6. **Decide query plans while planning.** For new or changed SQL, settle the access path yourself with the engine's plan output (`EXPLAIN QUERY PLAN` or the equivalent) on a small fixture. The plan shape decides, not timings, and it takes seconds. Without statistics, a planner may pick a prefix index: pin an existing index before adding a new one. Record the query, its index and the expected plan line. Implementation measures only the chosen variant, once, at production scale, and keeps that as an opt-in regression test that also asserts the plan line. Never benchmark rejected variants at scale. A multi-variant large benchmark matrix needs a written reason.
 7. **Adversarial plan review.** Once the plan is complete, send it to one read-only executor whose only job is to break it. Every claim needs a `path:line` or a measured number. It attacks: design (edge cases of every rule, regressions of existing rule IDs); architecture (layering, and whether each reused function is reachable from its call site; DTOs, validation and fences; hidden second data or network paths; layout and one responsibility per file (size is only a signal); new external operations); performance (budgets checked against the real query shapes and index coverage, batch sizes, contention, cache invalidation, request storms, pagination, virtualization geometry); and gaps (rules without tests, tests that cannot prove their rule). Verify every finding against the code yourself, record a ruling for each in the owning document, and dispatch only after every Blocker and High finding is ruled.
-8. **Docs hygiene.** Follow `DOC-02`–`DOC-06` of the engineering standard (layout, templates and cleanup checklist: the `agent-guidelines-init` documentation standard). While researching or writing docs, move outdated documents to the archive with an index entry and repoint links; never silently delete them. Fold review-round rulings into the owning contract before dispatch, and run the cleanup checklist at every release or milestone.
+8. **Dependencies are rulings.** A new third-party dependency needs your written ruling: why the standard library or an existing dependency cannot do the job, plus the exact pinned version. When parallel lanes need the same dependency, declare it once and merge the declarations at integration.
+9. **Visual changes start from an approved demo.** For new screens or a new look, build a static demo on the product's real tokens and assets and get the user's OK before dispatch. The demo becomes the reference that review screenshots are compared against. If the product has user-tunable appearance (themes, wallpaper, transparency), shoot an appearance matrix and record measured contrast. Never give a page its own palette.
+10. **Docs hygiene.** Follow `DOC-02`–`DOC-06` of the engineering standard (layout, templates and cleanup checklist: the `agent-guidelines-init` documentation standard). While researching or writing docs, move outdated documents to the archive with an index entry and repoint links; never silently delete them. Fold review-round rulings into the owning contract before dispatch, and run the cleanup checklist at every release or milestone.
 
 ## Choose an executor
 
@@ -91,6 +115,7 @@ Loose rulings produce code that passes tests with the wrong approach. Before any
 Idle capacity is the most common cause of a slow task. Run as many executors as the user's cap, the machine and file disjointness allow, and keep every lane busy:
 
 - **Plan for lanes.** Split queued work into slices with disjoint file sets (backend, a feature folder, shared components, CSS, docs). When one slice must wait for another's shared files (an app shell, command registration), start the parts that don't, and schedule the rest right after that merge.
+- **Interface contract unlocks frontend/backend parallelism.** Once the plan fixes the API or IPC shapes field for field, the frontend lane codes against hand-written types and a fake or preview implementation, while the backend lane builds the real thing. At integration, regenerate the shared types, swap the hand-written types for the generated ones, and compile both together. Any mismatch is a contract defect, so fix the contract first.
 - **Refill at once.** When an executor finishes, review it and dispatch the next slice in the same turn; never leave a lane empty while you wait for a long run.
 - **Gate resources, not lanes.** Memory and CPU limits belong to the build lock (compile slots, a free-memory gate, capped build jobs and test workers), so lanes that only edit or run light tests never wait. Keep a background watch that stops new dispatches and drops back to the safe cap when free memory falls below a set floor or a reap happens.
 - **Keep builds warm.** A new worktree takes over the warm build directory of the branch it starts from (hand-over only; two worktrees never alternate on one directory), so no task compiles every dependency from scratch.
@@ -109,6 +134,7 @@ Triage each failure of the full run:
 
 - **Regression** from a merged change → fix the business code (finding to the owner).
 - **Outdated test** encoding a superseded design → the orchestrator records a ruling, then the test is updated to it. Executors never loosen a failing test on their own.
+- **Pre-existing on the base** (the same test fails on the mainline before the change, often because an earlier merge did not update it) → confirm it on the base, record a ruling, tell the executor to skip it explicitly with a reason instead of editing it, and fix it once in its own change or at the release run.
 - **Flake** → rerun that spec alone; accept only when green, and note it.
 
 After fixing, rerun only the failed targets plus anything sharing their files; run the full suite once more only before the final merge. Each full run costs minutes, so never run it after every small fix.
@@ -128,7 +154,7 @@ Executor reports and green tests are leads, not evidence. An executor's "fixed /
 
 **Test strength:** a geometry test comparing containers equal by construction passes vacuously; prefer measurements of rendered content.
 
-**UI merges:** with one reusable screenshot script kept in the repository, take headless screenshots of each affected screen at a wide and a narrow width, review alignment, overlap, and duplicate controls (check visibility — kept-alive hidden views make locators ambiguous), and show the key ones to the user.
+**UI merges:** green tests do not prove the screen matches the approved design, so compare executor screenshots side by side with the approved demo before accepting, and list each mismatch as a finding. With one reusable screenshot script kept in the repository, take headless screenshots of each affected screen at a wide and a narrow width, review alignment, overlap, and duplicate controls (check visibility — kept-alive hidden views make locators ambiguous), and show the key ones to the user.
 
 **Status:** keep a per-rule status in the plan — planned / implemented / verified-live / defect — with commit and evidence. Merged-and-green is only *implemented*; *verified-live* needs a measurement in the real app, taken against a baseline captured before the change. A user-reported symptom in an *implemented* area is an acceptance defect.
 
