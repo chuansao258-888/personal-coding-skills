@@ -60,6 +60,7 @@ REQUIRED_STANDARD_RULE_IDS = {
     "DOC-05",
     "DOC-06",
     "DOC-07",
+    "DOC-08",
     "CHANGE-01",
     "CHANGE-02",
     "EVID-01",
