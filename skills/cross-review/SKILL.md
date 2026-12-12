@@ -7,7 +7,7 @@ description: Use when reviewing a plan before implementation or completed work a
 
 Decide whether a plan is safe to implement, or whether completed work is correct, follows the plan, and is protected by tests. Start from findings; no praise or long summary. If there are none, say so and name the residual risk and remaining manual checks.
 
-Review is read-only. The only allowed mutation is the Phase Checkpoint commit below, when this review owns acceptance.
+Review is read-only. The only allowed mutations are the rule-status promotion on acceptance and the Phase Checkpoint commit below, both only when this review owns acceptance.
 
 **Size it.** Small: check the diff against its ruling and the targeted tests. Medium and Large use everything below, within the round limits.
 
@@ -84,6 +84,8 @@ Phase Checkpoint: NOT_APPLICABLE | CHECKPOINT_COMMITTED <hash> | CHECKPOINT_BLOC
 `APPLY-REVIEW-FIX` only for Implementation Review with at least one repair-ready P1; `REJECT` when clarification, root-cause work, or a plan change comes first. If accepted, say what was checked and what remains manual; never claim E2E coverage that was not run.
 
 ## Phase checkpoint
+
+**Rule status on acceptance.** When this review owns acceptance, update the accepted rule text and promote those rule changes to `CURRENT` — also when repository policy does not require a commit per phase. In orchestrated mode the orchestrator owns this transition.
 
 Only after an Implementation Review `ACCEPT` or `ACCEPT_WITH_NOTES` (or a user `ACCEPT_WITH_WAIVER`), when repository policy requires a commit per phase and this review owns acceptance (not in orchestrated mode). Require: no open P1; tests, docs, and cleanup complete; accepted rule changes promoted to `CURRENT`; the task branch; reviewed files isolated. Stage explicit paths only, inspect `git diff --cached`, make one focused commit, report the hash, do not push. If isolation fails, report `CHECKPOINT_BLOCKED`; never stash, reset, or bundle unrelated work.
 

@@ -52,7 +52,7 @@ Before finalizing a plan, apply the repository's documentation mode (Lite, Stand
 - Choose the documentation operation by task type; the standard maps task types to operations.
 - Include documentation changes, index updates, and test traceability in the plan.
 - Keep permanent contracts separate from temporary implementation plans.
-- Mark a proposed rule `PLANNED` in its contract row and keep the proposed text in the plan; never mark a shipped module as planned.
+- Mark new rules as `PLANNED`. For changes to existing rules, preserve `CURRENT` and record the proposed change through the `Pending change` link.
 
 ## Documentation Contract (Large only)
 
