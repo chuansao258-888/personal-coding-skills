@@ -290,7 +290,7 @@ def main() -> int:
         repo_root / "ENGINEERING_STANDARDS.md",
         repo_root / "skills-manifest.json",
         repo_root / ".github" / "workflows" / "validate-skills.yml",
-        *sorted((repo_root / "scripts").glob("*")),
+        *sorted(path for path in (repo_root / "scripts").glob("*") if path.is_file()),
     ]
     for file_path in repository_files:
         if not file_path.is_file():
