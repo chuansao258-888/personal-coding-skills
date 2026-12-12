@@ -41,7 +41,7 @@ Return blocking questions with options and a recommendation. Never present `Opti
 
 ## Documentation Architecture Gate
 
-Before finalizing a plan, apply the repository's documentation mode (Lite, Standard, Full) and the [documentation standard](../agent-guidelines-init/references/documentation-standard.md). When the project keeps no documentation tree, record that and skip the rest of this gate:
+Before finalizing a plan, apply the repository's documentation mode (Lite, Standard, Full) and the [documentation standard](../agent-guidelines-init/references/documentation-standard.md). Skip the gate only when documentation is not required by the project mode or the task. If required documentation is missing, plan its creation instead of skipping the gate. A Standard project without `docs/README.md` may locate the relevant contracts through the existing README, the directory structure, and file search; it does not have to build a full documentation system:
 
 - Read the documentation index and the relevant contracts; do not load unrelated documents or the archive.
 - Identify the authoritative home of every new or changed requirement, rule, and interface.

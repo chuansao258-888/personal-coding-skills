@@ -62,7 +62,7 @@ Load workflow skills explicitly; in orchestrated mode they defer rulings, accept
 4. **Structure, not line count:** split a file for several responsibilities, unrelated co-changes, a testable boundary, or parallel writers; size is only a signal.
 5. **Backend and performance design:** data flow per action; tables, queries, indexes; API/IPC shapes and errors; functions to reuse by name; a latency budget per visible step with a named test or measurement; open risks.
 6. **Plan review:** one read-only executor, `path:line` or measured evidence per claim; you verify, revise in place, and dispatch once every P1 is ruled.
-7. **Dependencies and docs:** a new dependency needs a written reason and a pinned version; follow `DOC-02`–`DOC-07` (in Full mode) and fold rulings into the owning contract before dispatch.
+7. **Dependencies and docs:** a new dependency needs a written reason and a pinned version; follow `DOC-02`–`DOC-07` (in Full mode) and `DOC-08` whenever the project keeps a documentation tree, and fold rulings into the owning contract before dispatch.
 
 ## Executors and dispatch
 
@@ -92,7 +92,7 @@ Triage failures: **regression** → fix code; **outdated test** → ruling, then
 
 ## Review and accept
 
-Confirm in the raw log that named failures now pass. Review each rule with the logic checklist and [wrong-approach patterns](../cross-review/SKILL.md#wrong-approach-patterns) of `$cross-review`; reject changes that reverse a recorded decision. Track per-rule status (planned / implemented / verified-live / defect); *verified-live* needs a real-app measurement against a prior baseline.
+Confirm in the raw log that named failures now pass. Review each rule with the logic checklist and [wrong-approach patterns](../cross-review/SKILL.md#wrong-approach-patterns) of `$cross-review`; reject changes that reverse a recorded decision. Track per-rule status (planned / implemented / verified-live / defect); *verified-live* needs a real-app measurement against a prior baseline. Acceptance owner: on independent acceptance, update the accepted rule text and promote its status to `CURRENT` before the phase checkpoint; in orchestrated mode that transition is yours.
 
 ## Close
 

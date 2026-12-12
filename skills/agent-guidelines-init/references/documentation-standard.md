@@ -79,25 +79,33 @@ Allowed states: `PLANNED`, `IN REVIEW`, `IMPLEMENTED (commit)`,
 ## 4. Rule table (module contract)
 
 ```markdown
-| Rule ID | MUST | Test | Status |
-|---|---|---|---|
-| `MOD-B03` | Reads use the read pool; never wait on the writer. | `mod_b03_read_not_blocked_by_writer` | CURRENT |
+| Rule ID | MUST | Test | Status | Pending change |
+|---|---|---|---|---|
+| `MOD-B03` | Reads use the read pool; never wait on the writer. | `mod_b03_read_not_blocked_by_writer` | CURRENT | — |
+| `MOD-B07` | Thumbnail links are persisted for 24 h. | `mod_b07_link_ttl` | CURRENT | `plans/thumb-link.md` |
+| `MOD-B09` | An interrupted index rebuild resumes from the last batch. | `mod_b09_resume` | PLANNED | `plans/resume.md` |
 ```
 
 A rule without a test, or a test without a rule, is a finding.
 
-Rule status keeps a shipped module from being marked as a whole:
+Rule status keeps a shipped module from being marked as a whole, and keeps a
+pending change from looking like a void rule:
 
-- `CURRENT` — the rule describes behaviour that is implemented and accepted.
-- `PLANNED` — the plan proposes a change. The proposed text stays in the plan,
-  so one rule ID never has two authorities (`DOC-02`).
-- `IMPLEMENTED_PENDING_REVIEW` — the change is implemented and still awaits
-  independent acceptance.
+- `CURRENT` — implemented and accepted; it keeps applying.
+- `PLANNED` — a new rule that does not exist yet.
+- `IMPLEMENTED_PENDING_REVIEW` — implemented and still awaiting independent
+  acceptance.
 
-Plan Review turns the proposal into the target contract (`PLANNED`).
-Implementation moves the row to `IMPLEMENTED_PENDING_REVIEW`. Independent
-acceptance updates the rule text and returns the row to `CURRENT`. A cancelled
-plan reverts the pending change and leaves `CURRENT` rules untouched.
+A change to an existing rule never flips its row to `PLANNED`. The row stays
+`CURRENT` and the proposal is recorded in `Pending change` as a link to the
+plan, so a reader never concludes that a shipped rule stopped applying and one
+rule ID never carries two authorities (`DOC-02`).
+
+Plan Review records the pending change. Implementation moves it to
+`IMPLEMENTED_PENDING_REVIEW`. On independent acceptance, the acceptance owner
+updates the accepted rule text and promotes its status to `CURRENT` before the
+phase checkpoint; in orchestrated mode the orchestrator owns this transition. A
+cancelled plan removes the pending change and leaves `CURRENT` rules untouched.
 
 ## 5. Ruling entry (decision log or contract change note)
 
@@ -217,7 +225,9 @@ Per-agent reading strategy:
 | Module Introduction | module contracts, source | architecture, runtime, evaluation |
 
 Expand the reading set by real dependency for cross-module work; never load the
-whole `docs/` tree by default.
+whole `docs/` tree by default. When the project has no documentation index,
+route through the existing README, the directory structure, and file search;
+do not force a full documentation system.
 
 ## 12. Size guidance
 

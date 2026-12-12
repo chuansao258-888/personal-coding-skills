@@ -35,7 +35,7 @@ Proceed only when prerequisite phases are accepted, no unresolved Open Question,
 - No interface, factory, wrapper, retry, cache, fallback, or compatibility layer without a present reason (`SIMP-02`). Keep empty, rejection, failure, timeout, and degradation distinguishable.
 - Match local style; do not reformat unrelated code. Split along responsibilities instead of growing a god file.
 - Remove superseded code, config, tests, and comments; search for stale references. Comments only for non-obvious reasoning.
-- Apply the plan's Documentation Contract in the same phase as the code: contract, index, and traceability updates are part of the phase, not follow-up work; move implemented rule rows to `IMPLEMENTED_PENDING_REVIEW`.
+- Apply the plan's Documentation Contract in the same phase as the code: contract, index, and traceability updates are part of the phase, not follow-up work; move implemented pending changes to `IMPLEMENTED_PENDING_REVIEW` and leave `CURRENT` rows in place.
 
 If conformance needs a new architecture decision or a prohibited surface, stop and return to `$feature-planner`.
 

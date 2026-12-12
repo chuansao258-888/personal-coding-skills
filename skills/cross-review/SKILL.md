@@ -85,7 +85,7 @@ Phase Checkpoint: NOT_APPLICABLE | CHECKPOINT_COMMITTED <hash> | CHECKPOINT_BLOC
 
 ## Phase checkpoint
 
-Only after an Implementation Review `ACCEPT` or `ACCEPT_WITH_NOTES` (or a user `ACCEPT_WITH_WAIVER`), when repository policy requires a commit per phase and this review owns acceptance (not in orchestrated mode). Require: no open P1; tests, docs, and cleanup complete; the task branch; reviewed files isolated. Stage explicit paths only, inspect `git diff --cached`, make one focused commit, report the hash, do not push. If isolation fails, report `CHECKPOINT_BLOCKED`; never stash, reset, or bundle unrelated work.
+Only after an Implementation Review `ACCEPT` or `ACCEPT_WITH_NOTES` (or a user `ACCEPT_WITH_WAIVER`), when repository policy requires a commit per phase and this review owns acceptance (not in orchestrated mode). Require: no open P1; tests, docs, and cleanup complete; accepted rule changes promoted to `CURRENT`; the task branch; reviewed files isolated. Stage explicit paths only, inspect `git diff --cached`, make one focused commit, report the hash, do not push. If isolation fails, report `CHECKPOINT_BLOCKED`; never stash, reset, or bundle unrelated work.
 
 ## Handoff
 
