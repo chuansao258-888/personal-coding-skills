@@ -8,6 +8,13 @@ AGENTS.md
 CLAUDE.md
 GEMINI.md
 CONTEXT.md
+.cursor/
+.qwen/
+.qoder/
+.gemini/
+.windsurf/
+.aider*
+.mcp.json
 
 # Local environments and secrets
 .env
@@ -26,6 +33,11 @@ artifacts/
 outputs/
 scratch/
 tmp/
+*_bundle.txt
+
+# Deleted-skill and client trash directories
+.trash/
+skills/.trash/
 
 # Editor and operating-system files
 .idea/

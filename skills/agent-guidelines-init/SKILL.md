@@ -304,7 +304,7 @@ When a repository wants local instructions for developing reusable skills, write
 - Keep each skill single-purpose with clear frontmatter trigger text.
 - Keep `SKILL.md` concise; use references only when details are too large for the core workflow.
 - Do not add extra README, changelog, installation, or quick-reference files inside a skill.
-- Validate every changed skill with `quick_validate.py`.
+- Validate every changed skill with `scripts/validate_skills.py`.
 - Regenerate or update `agents/openai.yaml` when display metadata or the default prompt becomes stale.
 
 ## Embedded Repo Standards
