@@ -1,4 +1,4 @@
 interface:
   display_name: "Feature Planner"
-  short_description: "Plan architecture, boundaries, and acceptance"
-  default_prompt: "Use $feature-planner to enter the correct task branch and create a cross-review-ready plan with an Architecture Contract, stable acceptance IDs, and explicit phase boundaries."
+  short_description: "Size work, then plan rules, phases, and acceptance"
+  default_prompt: "Use $feature-planner to size this request (Small, Medium ruling, or Large plan), define behaviour rules, acceptance IDs, and phase boundaries, and revise the plan in place after one Plan Review round."

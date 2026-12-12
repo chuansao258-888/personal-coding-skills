@@ -1,5 +1,7 @@
 # Product Delivery Documents
 
+Load on demand: Full mode, product-facing or acceptance-judged projects only.
+
 Templates for rule `DOC-07` in `ENGINEERING_STANDARDS.md`: the PRD says
 **what and why**, the Tech Spec says **how**, and the Test Report proves
 **that it works**. Use them for product-facing repositories, course or client

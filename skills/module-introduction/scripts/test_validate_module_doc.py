@@ -95,7 +95,7 @@ class DocumentValidationTest(unittest.TestCase):
         rendered = "\n".join(errors)
         self.assertIn("trailing whitespace", rendered)
         self.assertIn("possible literal secret", rendered)
-        self.assertIn("forbidden temporary image reference", rendered)
+        self.assertIn("forbidden temporary or tool-local reference", rendered)
 
     def test_allows_documented_template_variables_inside_code(self) -> None:
         document = self.write_document(
@@ -117,6 +117,73 @@ class DocumentValidationTest(unittest.TestCase):
         errors, _ = validate_document(document, allow_no_mermaid=False)
 
         self.assertIn("unresolved placeholder", "\n".join(errors))
+
+    def test_ignores_placeholder_words_inside_code(self) -> None:
+        document = self.write_document(
+            "# 模块\n\n```mermaid\nA --> B\n```\n\n"
+            "示例配置写作 `TBD`。\n\n```text\n待回填\n```\n\n## 证据索引\n\n已核实。\n"
+        )
+
+        errors, _ = validate_document(document, allow_no_mermaid=False)
+
+        self.assertEqual([], errors)
+
+    def test_ignores_image_syntax_inside_code(self) -> None:
+        document = self.write_document(
+            "# 模块\n\n```mermaid\nA --> B\n```\n\n"
+            "```markdown\n![图](assets/example.png)\n```\n\n## 证据索引\n\n已核实。\n"
+        )
+
+        errors, _ = validate_document(document, allow_no_mermaid=False)
+
+        self.assertEqual([], errors)
+
+    def test_checks_relative_links_but_not_external_anchor_or_code_links(self) -> None:
+        (self.root / "appendix.md").write_text("# 附录\n", encoding="utf-8")
+        document = self.write_document(
+            "# 模块\n\n```mermaid\nA --> B\n```\n\n"
+            "[附录](appendix.md#参数) [外链](https://example.com/x.md) [锚点](#证据索引)\n"
+            "[失效](missing.md)\n\n`[示例](also-missing.md)`\n\n## 证据索引\n\n已核实。\n"
+        )
+
+        errors, _ = validate_document(document, allow_no_mermaid=False)
+
+        self.assertEqual([f"{document}: broken relative link: missing.md"], errors)
+
+    def test_rejects_private_paths_and_tool_local_markers(self) -> None:
+        document = self.write_document(
+            "# 模块\n\n```mermaid\nA --> B\n```\n\n"
+            "C:\\Users\\alice\\repo、C:/Users/bob/repo、/Users/carol/x、/home/dave/x、"
+            "tmp/claude-tool-results/a.txt\n\n"
+            "占位示例 /home/user/project 与 /Users/example/project 允许。\n\n## 证据索引\n\n已核实。\n"
+        )
+
+        errors, _ = validate_document(document, allow_no_mermaid=False)
+
+        rendered = "\n".join(errors)
+        for user in ("alice", "bob", "carol", "dave"):
+            self.assertIn(user, rendered)
+        self.assertNotIn("/home/user", rendered)
+        self.assertNotIn("/Users/example", rendered)
+        self.assertIn("claude-tool-results", rendered)
+
+    def test_warns_only_for_strong_claims_in_prose(self) -> None:
+        weak = self.write_document(
+            "# 模块\n\n```mermaid\nA --> B\n```\n\n"
+            "当前默认最多重试 3 次，超时后异步完成。`总是`\n\n## 证据索引\n\n已核实。\n"
+        )
+        _, weak_warnings = validate_document(weak, allow_no_mermaid=False)
+        self.assertEqual([], weak_warnings)
+
+        strong = self.write_document(
+            "# 模块\n\n```mermaid\nA --> B\n```\n\n"
+            "写入总是原子的，保证零丢失。\n\n## 证据索引\n\n已核实。\n"
+        )
+        _, strong_warnings = validate_document(strong, allow_no_mermaid=False)
+        self.assertEqual(1, len(strong_warnings))
+        self.assertIn("总是=1", strong_warnings[0])
+        self.assertIn("原子=1", strong_warnings[0])
+        self.assertIn("零丢失=1", strong_warnings[0])
 
 
 if __name__ == "__main__":

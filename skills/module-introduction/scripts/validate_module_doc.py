@@ -11,6 +11,7 @@ from urllib.parse import unquote
 
 
 IMAGE_PATTERN = re.compile(r"!\[[^\]]*\]\(([^)]+)\)")
+LINK_PATTERN = re.compile(r"(?<!!)\[[^\]]*\]\(([^)]+)\)")
 FENCE_PATTERN = re.compile(r"^\s*(`{3,}|~{3,})")
 MERMAID_PATTERN = re.compile(r"^\s*(?:`{3,}|~{3,})mermaid\b", re.IGNORECASE | re.MULTILINE)
 PLACEHOLDER_PATTERNS = (
@@ -25,30 +26,28 @@ SECRET_PATTERNS = (
     re.compile(r"(?i)\bAuthorization\s*:\s*Bearer\s+[A-Za-z0-9._~-]{16,}"),
     re.compile(r"\bAIza[0-9A-Za-z_-]{30,}\b"),
 )
-TEMP_IMAGE_MARKERS = (
+TEMP_PATH_MARKERS = (
     "$CODEX_HOME/generated_images",
     ".codex/generated_images",
+    ".claude/",
+    "claude-tool-results",
     "data:image/",
     "blob:",
 )
+PRIVATE_PATH_PATTERN = re.compile(
+    r"(?:\b[A-Za-z]:[\\/]+Users[\\/]+|(?<![\w.~])/Users/|(?<![\w.~])/home/)"
+    r"([^\\/\s`'\"<>()\[\]]*)"
+)
+PLACEHOLDER_USER_NAMES = {"", "user", "username", "example", "me", "you", "name", "runner"}
 HIGH_RISK_TERMS = (
-    "当前",
-    "默认",
     "总是",
     "一定",
-    "自动",
-    "实时",
-    "流式",
-    "异步",
-    "事务",
     "原子",
-    "成功",
-    "完成",
+    "强一致",
+    "零丢失",
     "已验证",
-    "最多",
-    "至少",
-    "重试",
-    "超时",
+    "完全复现",
+    "严格",
 )
 
 
@@ -63,6 +62,13 @@ def parse_args() -> argparse.Namespace:
         help="Permit a small document that intentionally has no Mermaid diagram.",
     )
     return parser.parse_args()
+
+
+def is_private_path(match: re.Match[str]) -> bool:
+    user = match.group(1)
+    if user.startswith(("$", "%", "{")):
+        return False
+    return user.lower() not in PLACEHOLDER_USER_NAMES
 
 
 def normalize_image_target(raw_target: str) -> str:
@@ -152,17 +158,12 @@ def validate_document(path: Path, allow_no_mermaid: bool) -> tuple[list[str], li
     if not re.search(r"覆盖台账|参考索引|证据索引|Coverage Ledger|Evidence Index", text, re.IGNORECASE):
         errors.append(f"{path}: missing a coverage/evidence index section")
 
-    for pattern in PLACEHOLDER_PATTERNS:
-        match = pattern.search(text)
-        if match:
-            line = text.count("\n", 0, match.start()) + 1
-            errors.append(f"{path}:{line}: unresolved placeholder {match.group(0)!r}")
-
     prose = mask_markdown_code(text)
-    match = MOUSTACHE_PLACEHOLDER_PATTERN.search(prose)
-    if match:
-        line = prose.count("\n", 0, match.start()) + 1
-        errors.append(f"{path}:{line}: unresolved placeholder {match.group(0)!r}")
+    for pattern in (*PLACEHOLDER_PATTERNS, MOUSTACHE_PLACEHOLDER_PATTERN):
+        match = pattern.search(prose)
+        if match:
+            line = prose.count("\n", 0, match.start()) + 1
+            errors.append(f"{path}:{line}: unresolved placeholder {match.group(0)!r}")
 
     for pattern in SECRET_PATTERNS:
         match = pattern.search(text)
@@ -170,11 +171,17 @@ def validate_document(path: Path, allow_no_mermaid: bool) -> tuple[list[str], li
             line = text.count("\n", 0, match.start()) + 1
             errors.append(f"{path}:{line}: possible literal secret; keep only the variable name")
 
-    for marker in TEMP_IMAGE_MARKERS:
-        if marker.lower() in text.lower():
-            errors.append(f"{path}: contains forbidden temporary image reference {marker!r}")
+    for match in PRIVATE_PATH_PATTERN.finditer(text):
+        if is_private_path(match):
+            line = text.count("\n", 0, match.start()) + 1
+            errors.append(f"{path}:{line}: private machine-specific path {match.group(0)!r}")
 
-    for raw_target in IMAGE_PATTERN.findall(text):
+    lowered_text = text.lower()
+    for marker in TEMP_PATH_MARKERS:
+        if marker.lower() in lowered_text:
+            errors.append(f"{path}: contains forbidden temporary or tool-local reference {marker!r}")
+
+    for raw_target in IMAGE_PATTERN.findall(prose):
         target = normalize_image_target(raw_target)
         lowered = target.lower()
         if lowered.startswith(("http://", "https://")):
@@ -189,10 +196,18 @@ def validate_document(path: Path, allow_no_mermaid: bool) -> tuple[list[str], li
         if not image_path.is_file():
             errors.append(f"{path}: referenced image does not exist: {target}")
 
-    counts = {term: text.count(term) for term in HIGH_RISK_TERMS if term in text}
+    for raw_target in LINK_PATTERN.findall(prose):
+        target = normalize_image_target(raw_target)
+        lowered = target.lower()
+        if not target or lowered.startswith(("http://", "https://", "mailto:", "#")):
+            continue
+        if not (path.parent / target).resolve().exists():
+            errors.append(f"{path}: broken relative link: {target}")
+
+    counts = {term: prose.count(term) for term in HIGH_RISK_TERMS if term in prose}
     if counts:
         rendered = ", ".join(f"{term}={count}" for term, count in counts.items())
-        warnings.append(f"{path}: manually re-verify high-risk claims ({rendered})")
+        warnings.append(f"{path}: re-verify absolute or strong claims ({rendered})")
 
     return errors, warnings
 

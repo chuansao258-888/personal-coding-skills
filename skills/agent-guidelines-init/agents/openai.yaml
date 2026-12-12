@@ -1,4 +1,4 @@
 interface:
   display_name: "Agent Guidelines Init"
-  short_description: "Initialize Git, clean-code standards, and AGENTS.md"
-  default_prompt: "Use $agent-guidelines-init to initialize Git when absent, generate or merge an English ENGINEERING_STANDARDS.md with stack-specific Clean Code rules, audit AI-coding file policy, and update AGENTS.md to cite stable rule IDs."
+  short_description: "Lite/Standard/Full repo init: Git, ignores, AGENTS.md"
+  default_prompt: "Use $agent-guidelines-init to pick Lite, Standard, or Full mode, initialize Git when absent, audit AI-coding ignore rules, merge ENGINEERING_STANDARDS.md when the mode needs it, and write AGENTS.md from the template with real commands and stable rule IDs."

@@ -1,5 +1,7 @@
 # Documentation Standard
 
+Load on demand: Full mode only (see `SKILL.md`).
+
 Practical companion to rules `DOC-01`–`DOC-07` in `ENGINEERING_STANDARDS.md`.
 Use it when initializing a repository's documentation, writing a plan or
 contract, or cleaning up a documentation tree. For the PRD, Tech Spec, and

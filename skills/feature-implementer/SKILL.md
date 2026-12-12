@@ -1,62 +1,57 @@
 ---
 name: feature-implementer
-description: Use when implementing a cross-reviewed, approved feature plan, a named phase, or an orchestrator's dispatch. Enforces task-branch, prerequisite, behaviour-contract, Architecture Contract, boundary, cleanup, and verification gates, and hands off as IMPLEMENTED_PENDING_REVIEW instead of self-accepting or committing early.
+description: Use when implementing a cross-reviewed, approved feature plan, a named phase, a Medium ruling, or an orchestrator's dispatch. Enforces task-branch, prerequisite, behaviour-contract, boundary, cleanup, and verification gates, gives Architecture Conformance Evidence only when boundaries change, and hands off as IMPLEMENTED_PENDING_REVIEW instead of self-accepting or committing early.
 ---
 
 # Feature Implementer
 
-Implement the approved phase faithfully, keep the change scoped, prove it with tests, and record the evidence. Implement the named phase, not the whole roadmap.
-
-**Size it.** A small change (one-line or behaviour-neutral, or tests aligned to a recorded ruling) needs only the boundary, targeted tests, and a short record. Everything else uses the full gates.
+Implement the approved scope faithfully, keep the change scoped, prove it with tests, and record the evidence. Implement the named phase, not the whole roadmap.
 
 ## Common gates
 
-- **Branch:** start with `git status --short --branch`. Plan, implementation, fix, and re-review of one task share one branch (repository convention, else `feat/<task-slug>`). Switch or create only from a clean worktree; never stash, reset, or carry unrelated changes — use a separate worktree or ask.
+- **Branch:** `git status --short --branch`. Plan, implementation, fix, and re-review share one branch (repository convention, else `feat/<task-slug>`). Switch or create only from a clean worktree; never stash, reset, or carry unrelated changes.
 - **Source of truth:** latest explicit user instruction > approved plan > implementation record > current code > reference behaviour > general practice.
-- **Intent:** never satisfy a finding or difficulty by dropping, deferring, narrowing, or weakening a requested capability. If the plan and the latest user intent diverge, stop and ask.
-- **Standards:** read `AGENTS.md`, `ENGINEERING_STANDARDS.md` (or equivalent), glossary, ADRs, and the knowledge ledger; use their terms and cite rule IDs.
-- **Orchestrated mode:** when an orchestrator dispatched this task, its dispatch is the execution contract. Report design gaps to it instead of deciding; do not commit unless the dispatch says so.
-- Never push or open a PR unless the user asks. Never quote secret values from local configuration. Preserve unrelated changes.
+- **Intent:** never satisfy a difficulty by dropping, deferring, narrowing, or weakening a requested capability. If the plan and the latest user intent diverge, stop and ask.
+- **Standards:** read `AGENTS.md`, `ENGINEERING_STANDARDS.md` (or equivalent), glossary, ADRs, and the knowledge ledger; cite rule IDs.
+- Never push or open a PR unless asked. Never quote secrets. Preserve unrelated changes.
 
-## Before editing
+## The contract you implement
 
-Assemble the execution contract: plan path and phase, goal, acceptance and behaviour-contract rule IDs, Allowed / Not Allowed / Deferred, cleanup obligations, verification, prerequisites, latest review recommendation, open finding IDs.
+| Situation | Contract | Plan Review needed? |
+|---|---|---|
+| Small | the request plus the recorded ruling it aligns with | No |
+| Medium | the short ruling: goal, decision, rule IDs, tests | No |
+| Orchestrated | the orchestrator's dispatch | No; report gaps to the orchestrator, commit only if told |
+| Large | the plan phase: goal, acceptance and rule IDs, Allowed / Not Allowed / Deferred, cleanup, verification | Yes: `ACCEPT` or `ACCEPT_WITH_NOTES`, or the user waived it |
 
-Proceed only when:
-
-- the latest plan review says `ACCEPT` (or the user or orchestrator waived it), and blocking findings are `CLOSED`;
-- prerequisite phases are accepted and required checkpoints exist;
-- no unresolved Open Question, Option, or TBD affects this phase — otherwise ask; never pick an option yourself;
-- success criteria are measurable (expected behaviour, edge cases, named tests, build expectations, manual checks).
-
-`APPLY-REVIEW-FIX` → use `$apply-review-fix`, not this skill. `REJECT` or a new product or architecture decision → return to `$feature-planner` or the user. If the user asks to continue or verify a phase, first check whether it is already implemented.
+Proceed only when prerequisite phases are accepted, no unresolved Open Question, Option, or TBD affects the work (otherwise ask; never pick an option yourself), and success criteria are measurable. Open P1 findings → `$apply-review-fix`, not this skill. A new product or architecture decision → `$feature-planner` or the user. If asked to continue or verify, first check whether the work already exists.
 
 ## While implementing
 
-- One narrow vertical slice at a time, inside `Allowed`; never touch `Not Allowed` or `Deferred`.
+- One narrow vertical slice at a time inside `Allowed`; never touch `Not Allowed` or `Deferred`.
 - For bugs and behaviour changes, write the failing test first, make the smallest fix, refactor only when green. If TDD is impractical, say why.
-- Keep one authority per business rule and one owner per state; no cross-module internals, reversed dependencies, cycles, or unplanned public surface.
-- Add no interface, factory, registry, wrapper, retry, cache, fallback, or compatibility layer without a present, phase-specific reason. Keep empty, rejection, failure, timeout, and degradation distinguishable.
-- Match local style: placement, naming, construction, errors, logging, imports, tests. Do not reformat unrelated code.
-- Keep files within the repository's size and layering rules; split along responsibilities instead of growing a god file.
-- Remove superseded code, config, tests, and comments named by Cleanup, and search for stale references.
-- Comments only for non-obvious reasoning or invariants.
+- One authority per business rule and one owner per state; no cross-module internals, reversed dependencies, cycles, or unplanned public surface.
+- No interface, factory, wrapper, retry, cache, fallback, or compatibility layer without a present reason (`SIMP-02`). Keep empty, rejection, failure, timeout, and degradation distinguishable.
+- Match local style; do not reformat unrelated code. Split along responsibilities instead of growing a god file.
+- Remove superseded code, config, tests, and comments; search for stale references. Comments only for non-obvious reasoning.
 
 If conformance needs a new architecture decision or a prohibited surface, stop and return to `$feature-planner`.
 
 ## Tests
 
-- Prove observable behaviour: exact payloads and events, ordering, limits, timeouts, malformed and boundary input, disabled and unavailable states, privacy of logs. Not just that a mock was called.
-- Name tests after the behaviour-contract rule IDs they prove; add a regression test for every finding.
-- A failing existing test is a contract: fix the code, or stop and report the conflict. Never loosen assertions, delete coverage, or edit shared fixtures outside the task.
-- Tests run silently: headless browsers, recording ports instead of real shell, file-picker, or opener calls, every async wait bounded by a timeout.
+- Prove observable behaviour: payloads, events, ordering, limits, timeouts, malformed and boundary input, disabled states, log privacy; not just that a mock was called.
+- Name tests after the rule IDs they prove.
+- A failing existing test is a contract: fix the code or report the conflict. Never loosen assertions or edit shared fixtures outside the task.
+- Tests run silently: headless, no real shell, picker, or opener calls, every wait bounded.
 
 ## Verification
 
-Run synchronously, narrow to broad: targeted tests; the complete test set of every package you touched (not only edited files); every stack affected by a shared type or interface change; lint, type check, build; manual or headless UI check of changed flows. Review `git diff` for unintended files, secrets, debug code, and scope creep. Record pre-existing failures separately. Quote raw summary lines; if something did not run, say so.
+Run synchronously, narrow to broad. Single task: targeted tests, the full test set of every touched package, every stack a shared type touches, lint, type check, build, and a manual or headless check of changed flows. In a parallel orchestrated batch, run only what the dispatch names. Review `git diff` for unintended files, secrets, debug code, and scope creep. Quote raw summary lines; record pre-existing failures separately; if something did not run, say so.
 
 ## Record and hand off
 
-Update the implementation record: status `IMPLEMENTED_PENDING_REVIEW`; acceptance and rule-ID evidence; boundary audit; Architecture Conformance Evidence (ownership, dependency edges, public surface, failure semantics, new abstractions and why, cleanup); files; tests; commands and results; known failures; manual checks still pending. Add durable, verified pitfalls to the `AGENTS.md` knowledge ledger.
+Update the implementation record: status `IMPLEMENTED_PENDING_REVIEW`; acceptance and rule-ID evidence; files; tests; commands and results; known failures; manual checks pending.
 
-Never mark a phase accepted or commit before independent acceptance. Hand off to `$cross-review` (or the orchestrator) with the execution contract and evidence. Final response: what changed, what ran and passed, what remains.
+**Architecture Conformance Evidence:** if module boundaries, state owners, and dependency direction are unchanged, write `No boundary change`. Otherwise list the ownership, new dependency edges, public surface, failure semantics, new abstractions and why, and cleanup.
+
+Add durable, verified pitfalls to the `AGENTS.md` knowledge ledger. Never mark work accepted or commit before independent acceptance. Hand off to `$cross-review` or the orchestrator. Final response: what changed, what ran and passed, what remains.

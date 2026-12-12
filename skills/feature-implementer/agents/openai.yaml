@@ -1,4 +1,4 @@
 interface:
   display_name: "Feature Implementer"
-  short_description: "Implement accepted architecture contracts"
-  default_prompt: "Use $feature-implementer to pass branch and review gates, implement the accepted phase boundary, and return architecture conformance evidence pending cross-review."
+  short_description: "Implement an accepted phase or ruling with evidence"
+  default_prompt: "Use $feature-implementer to implement this accepted phase, Medium ruling, or dispatch inside its boundary, prove it with named tests, and hand off as IMPLEMENTED_PENDING_REVIEW with conformance evidence only where boundaries change."

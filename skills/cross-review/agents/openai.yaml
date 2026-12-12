@@ -1,4 +1,4 @@
 interface:
   display_name: "Cross Review"
-  short_description: "Review contracts and checkpoint phases"
-  default_prompt: "Use $cross-review to review spec and engineering conformance with a bounded fix contract per finding, then checkpoint an accepted phase when project policy requires it."
+  short_description: "P1-only review with round limits and escalation"
+  default_prompt: "Use $cross-review to review this plan or implementation against its contract and standards, write six-field findings, block only on P1, keep re-review scope frozen, and recommend ACCEPT, ACCEPT_WITH_NOTES, APPLY-REVIEW-FIX, REJECT, or ESCALATED."
