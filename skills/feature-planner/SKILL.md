@@ -31,6 +31,7 @@ Return blocking questions with options and a recommendation. Never present `Opti
 3. Inspect any reference separately; separate reusable ideas from incompatible assumptions.
 4. Write the behaviour contract, acceptance IDs, Architecture Contract, and phases.
 5. Write or update the plan and implementation documents (status line, rules written in the owning contract and linked from the plan, dated decision log — `DOC-02`–`DOC-05`); hand off to review.
+6. For a product-facing or acceptance-judged project (`DOC-07`): if `docs/prd.md` is missing, write it first from the [product delivery templates](../agent-guidelines-init/references/product-delivery-docs.md); the plan links its FR/NFR/SR/M IDs instead of restating them, maps each acceptance ID to a PRD requirement, and names the Tech Spec sections and Test Report cases it adds or changes.
 
 ## What the plan must contain
 

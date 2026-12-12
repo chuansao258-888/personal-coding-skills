@@ -35,10 +35,14 @@ and module documentation.
 覆盖可读控制流、低嵌套、职责内聚、命名、有效注释、显式逻辑、简单性、
 错误处理、测试和变更卫生。`agent-guidelines-init` 发布同一规则体系的
 可复用[英文模板](skills/agent-guidelines-init/assets/ENGINEERING_STANDARDS.template.md)。
-文档规范为 `DOC-01`–`DOC-06`：文档与行为同步、每条规则只有一个归属（其他文档只链接规则 ID）、
+文档规范为 `DOC-01`–`DOC-07`：文档与行为同步、每条规则只有一个归属（其他文档只链接规则 ID）、
 按类型分目录（计划 / 模块契约 / 接口规格 / 归档）、每份文档首行写状态与日期、裁定记录日期与来源、
 过期文档归档并更新索引而不是删除；目录布局、模板与清理清单见
 [文档规范参考](skills/agent-guidelines-init/references/documentation-standard.md)。
+面向产品或需要验收的项目另遵循 `DOC-07`：维护 `docs/prd.md`（做什么、为什么）、
+`docs/tech-spec.md`（怎么做）和 `docs/test-report.md`（做得对不对）三份活文档，各自拥有需求、
+设计和测试 ID，每条 P0 需求与指标都要能追溯到设计章节、测试用例和实测结果；测试报告只写实测数据，
+未运行的用例标 `NOT RUN`。模板见[产品交付文档模板](skills/agent-guidelines-init/references/product-delivery-docs.md)。
 
 仓库中的 [`skills-manifest.json`](skills-manifest.json) 是公开技能白名单。
 只有清单中的七个目录属于本仓库的发布范围；Codex 自带的 `.system`
@@ -600,12 +604,18 @@ The repository's canonical code-quality policy is the English
 control flow, low nesting, cohesive responsibilities, naming, useful comments,
 explicit logic, simplicity, errors, tests, and change hygiene. The initializer
 publishes a reusable [English template](skills/agent-guidelines-init/assets/ENGINEERING_STANDARDS.template.md)
-with the same stable rule system. Documentation follows `DOC-01`–`DOC-06`: docs change with
+with the same stable rule system. Documentation follows `DOC-01`–`DOC-07`: docs change with
 behaviour, every rule has one home (other documents link to its ID), documents are typed and
 laid out predictably (plans, module contracts, interface specs, archive), each living document
 starts with a dated status line, rulings record date and source, and outdated documents are
 archived with an index entry instead of deleted. Layout, templates, and the cleanup checklist are
 in the [documentation standard](skills/agent-guidelines-init/references/documentation-standard.md).
+Product-facing or acceptance-judged projects also follow `DOC-07`: three living documents,
+`docs/prd.md` (what and why), `docs/tech-spec.md` (how), and `docs/test-report.md` (evidence), each
+owning its requirement, design, or test IDs. Every P0 requirement and metric traces to a design
+section, a test case, and a measured result; the test report holds only measured data and marks
+unrun cases `NOT RUN`. Templates are in the
+[product delivery documents](skills/agent-guidelines-init/references/product-delivery-docs.md).
 
 [`skills-manifest.json`](skills-manifest.json) is the publication allowlist.
 Only those seven directories belong in this repository. Codex-managed `.system`

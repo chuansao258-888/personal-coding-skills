@@ -1,14 +1,19 @@
 # Documentation Standard
 
-Practical companion to rules `DOC-01`–`DOC-06` in `ENGINEERING_STANDARDS.md`.
+Practical companion to rules `DOC-01`–`DOC-07` in `ENGINEERING_STANDARDS.md`.
 Use it when initializing a repository's documentation, writing a plan or
-contract, or cleaning up a documentation tree.
+contract, or cleaning up a documentation tree. For the PRD, Tech Spec, and
+Test Report of a product-facing project (`DOC-07`), use the
+[product delivery documents](product-delivery-docs.md) templates.
 
 ## 1. Layout
 
 ```text
 docs/
   README.md                 index: what each folder holds, links to the indexes below
+  prd.md                    product requirements (DOC-07, product-facing projects)
+  tech-spec.md              technical design (DOC-07)
+  test-report.md            test and evaluation evidence (DOC-07)
   plans/                    one plan per feature or phase (temporary)
     README.md               index with status per plan
   architecture/             current truth (permanent)
@@ -28,6 +33,9 @@ example in an ignored local folder).
 
 | Type | Holds | Lifetime | Owns rules? |
 |---|---|---|---|
+| PRD | problem evidence, goals and metrics, roles, FR/NFR/SR/UR requirements, non-goals | permanent, kept current | Yes — requirement and metric IDs |
+| Tech Spec | architecture, components, data model, interfaces, threat model, ADRs | permanent, kept current | Yes — ADR, API, and threat IDs |
+| Test Report | measured results per commit, traceability matrix, defects, sign-off | permanent, re-run per release | Yes — test-case and defect IDs |
 | Plan | goal, scope, phases, Architecture Contract, open questions, decision log | until DONE, then archived | No — links to contract rule IDs |
 | Module contract | numbered MUST rules, structure, reference comparison, tests per rule | permanent | Yes |
 | Interface spec | commands, payloads, errors, versions | permanent | Yes (interface rules) |

@@ -411,6 +411,22 @@ performed.
   is DONE or SUPERSEDED, fix drift between contracts and code, and remove
   duplicated rulings.
 
+### DOC-07 Product Delivery Documents Trace Requirements To Evidence
+
+- A product-facing or acceptance-judged project keeps three living documents:
+  `docs/prd.md` (what and why: problem evidence, goals and metrics, roles,
+  requirements, non-goals), `docs/tech-spec.md` (how: architecture, components,
+  data, interfaces, threat model, decisions), and `docs/test-report.md`
+  (evidence: results, measurements, defects, sign-off).
+- Each owns its IDs: the PRD owns `G-`, `M-`, `FR-`, `NFR-`, `SR-`, and `UR-`;
+  the Tech Spec owns `ADR-`, `API-`, and `TH-`; the Test Report owns `TC-` and
+  `BUG-`. Feature plans and reviews link to these IDs instead of restating them.
+- Write the PRD before design and code, and the Tech Spec before parallel
+  implementation. Every `P0` requirement and every metric traces to a design
+  section, a test, and a measured result; a gap in that chain is a finding.
+- The Test Report holds only measured results tied to a commit, environment,
+  and date. Unrun tests read `NOT RUN`; never pre-fill expected numbers.
+
 ### CHANGE-01 Cleanup Is Part Of The Change
 
 - Remove superseded code, duplicate rules, dead branches, stale configuration,
