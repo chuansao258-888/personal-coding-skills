@@ -71,7 +71,7 @@ Each phase: stable ID, goal, Allowed / Not Allowed / Deferred, prerequisites (ph
 
 Prefer narrow vertical slices through the needed layers over "all backend, then all frontend". Do not mix broad refactoring with feature delivery.
 
-The implementation record tracks: phase checklist and status, review references, branch decision, conformance evidence by rule ID, finding ledger (`OPEN | READY_FOR_REVIEW | CLOSED | BLOCKED | INVALID`), files, tests, commands and results, known failures, manual checks actually done, deferred items.
+The implementation record tracks: phase checklist and status, review references, branch decision, conformance evidence by rule ID, finding ledger (`OPEN | READY_FOR_REVIEW | AUTO_CLOSE_CANDIDATE | AUTO-CLOSED | CLOSED | DISPUTED | BLOCKED | INVALID`), files, tests, commands and results, known failures, manual checks actually done, deferred items.
 
 ## Reference adaptation matrix
 
@@ -83,7 +83,7 @@ The implementation record tracks: phase checklist and status, review references,
 
 ## Handoff
 
-- Large or risky plans go to `$cross-review` (read-only plan review) before implementation. `APPLY-REVIEW-FIX` → `$apply-review-fix`, then re-review. `REJECT` → resolve the decisions first.
-- `$feature-implementer` starts only when blocking questions are resolved, the review says `ACCEPT`, and blocking findings are `CLOSED`.
+- Large or risky plans go to `$cross-review` (read-only Plan Review, at most 1 round). Revise the plan in place for its P1 findings; plans never go through `$apply-review-fix`. A finding still disputed after that round is `ESCALATED` to the user or orchestrator. `REJECT` → resolve the decisions first.
+- `$feature-implementer` starts only when blocking questions are resolved and the review says `ACCEPT` or `ACCEPT_WITH_NOTES` (or the user waived it).
 - Material scope, boundary, or acceptance changes after review need a new user decision and another review.
 - Record durable, verified project facts or pitfalls in the `AGENTS.md` knowledge ledger (fact, action, evidence; no secrets or history).

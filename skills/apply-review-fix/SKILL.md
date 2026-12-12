@@ -1,57 +1,52 @@
 ---
 name: apply-review-fix
-description: Use when applying drift-bounded findings from a plan or implementation review, or an orchestrator's fix round. Stays on the reviewed task branch, consumes Finding IDs with their boundaries, acceptance, validation, cleanup, and closure criteria, makes only the minimal allowed change, and returns evidence as READY_FOR_REVIEW for independent re-review.
+description: Use when applying P1 findings from an implementation review, or an orchestrator's fix round. Stays on the reviewed task branch, consumes six-field Finding IDs within their boundaries, makes only the minimal change, disputes false or over-engineered findings instead of arguing, and returns READY_FOR_REVIEW, AUTO_CLOSE_CANDIDATE, DISPUTED, BLOCKED, or INVALID within the hard round limit.
 ---
 
 # Apply Review Fix
 
-Make each selected finding ready for independent re-review with the smallest correct change. Fix the reviewed issue, not the surrounding codebase, and never redefine or self-close a finding.
-
-**Size it.** A small finding (one-line, or aligning a test to a recorded ruling) needs only the change, its validation, and a one-line evidence entry.
+Close each selected finding with the smallest correct change. Fix the reviewed issue, not the surrounding codebase; never redefine or self-close a finding.
 
 ## Common gates
 
-- **Branch:** start with `git status --short --branch`; use the reviewed task's branch, no separate repair branch unless policy requires it. Never stash, reset, or carry unrelated changes.
-- **Source of truth:** latest explicit user instruction > approved plan > implementation record > current code. If a finding contradicts the plan or a newer decision, stop and ask.
-- **Intent:** never "fix" a finding by weakening the requirement — rewriting the plan so it disappears, making it optional or warn-only, or moving it out of phase — without the user's approval.
-- **Standards:** read `AGENTS.md`, `ENGINEERING_STANDARDS.md` (or equivalent), behaviour contracts, glossary, ADRs, knowledge ledger; preserve cited rule IDs.
-- **Orchestrated mode:** in an orchestrator's fix round, its dispatch is the contract; report gaps to it and do not commit unless told.
-- Never push or open a PR unless the user asks. Never quote secret values. Preserve unrelated changes.
+- **Branch:** `git status --short --branch`; stay on the reviewed task branch. Never stash, reset, or carry unrelated changes.
+- **Source of truth:** latest user instruction > approved plan > implementation record > current code.
+- **Intent:** never "fix" a finding by weakening the requirement.
+- **Orchestrated mode:** the dispatch is the contract; report gaps to the orchestrator; commit only if told.
+- Never push or open a PR unless asked. Never quote secrets.
+
+## Review-loop limits
+
+1. **Max rounds:** Medium 1 review→fix round, Large 2, Plan Review 1 (the planner or orchestrator revises the plan in place; plans never go through `$apply-review-fix`). At the limit with findings still open, stop and return `ESCALATED` with a 3–5 line summary of the disagreement and residual risk; the user or orchestrator chooses `ACCEPT_WITH_WAIVER`, `REJECT`, or manual takeover.
+2. **Frozen re-review:** from round 2, only check whether each originally `OPEN` blocking finding meets its closure condition and whether the fix diff adds a new P1. No new findings on unchanged code; no rejection for naming, style, comments, or wording.
+3. **Only P1 blocks:** P1 = functional error, data loss or corruption, security or privacy hole, failing test, violated explicit requirement, or broken contract. P2 is fixed only alongside a P1; P2-only gives `ACCEPT_WITH_NOTES`. P3 never blocks or loops.
+4. **Mechanical fixes auto-close:** fixes to logic, state machines, concurrency, security, or architecture boundaries need an independent re-review. Fixes a deterministic command proves (added test, lint or type error, doc or link alignment) carry `Verification: Deterministic: <command>` plus its raw passing output and are `AUTO-CLOSED` by the orchestrator or one check.
+5. **Disputes escalate:** a finding the fixer judges false, over-engineered (`SIMP-02`), or contrary to the user's latest intent becomes `DISPUTED` with `path:line` evidence; the user or orchestrator decides. Fixer and reviewer never argue it out.
+6. **Real blockers only:** Plan Review raises only issues that force material rework (missing decisions, incompatible interfaces, wrong data flow, untestable rules), never hypothetical defenses or style advice.
 
 ## Intake
 
-Build a repair ledger in the review's Fix Order. Per finding: ID, classification, confidence, rule IDs, required change, minimal fix, Allowed / Not Allowed / Deferred, acceptance, validation, cleanup, invariant to restore, closure criteria, status `PENDING`.
+Take findings in the review's order. Repair P1s; fix a P2 only alongside a P1 in the same round; skip P3. Plan findings are not yours: the planner revises the plan. Never implement `Future Enhancement` items.
 
-- `ACCEPT`: nothing to repair; invent no work.
-- `REJECT`: no production or plan-semantic edits; only the requested bounded investigation, then back to review or planning.
-- `APPLY-REVIEW-FIX`: repair the selected findings whose reviewer checklist is fully green.
-- Confidence `LOW` or an unchecked checklist item: get the missing evidence first. `MEDIUM`: verify the stated assumption; if false, stop rather than improvise.
-- Unresolved Open Questions, Options, or TBD in the plan or record that affect the fix: ask before editing.
-- Legacy findings without the structured contract: normalize only when the boundary is unambiguous, and state it before editing.
-- Never implement `Future Enhancement` items. An invalid finding gets file-and-line evidence, not a forced change.
+## Fix
 
-## Plan fix
+1. Read only the cited code and nearby tests.
+2. For non-obvious runtime bugs: reproduce, state 2–4 falsifiable hypotheses, instrument only to test them, remove temporary logs.
+3. Write or update the regression test so it fails without the fix.
+4. Apply the minimal fix inside `Do`; never touch `Do Not Touch`.
+5. Run the finding's `Verification`, then the full test set of every touched package; quote raw summary lines.
+6. Audit the diff: boundary, cleanup, secrets, debug code.
 
-When findings target a plan and code has not started: edit only the cited plan, design, ADR, contract, glossary, or record documents. Close gaps such as unclear decisions, missing gates, weak boundaries, missing acceptance or behaviour-contract rules, missing reference decisions, stale conflicting text. Leave real choices as blocking questions for the user; never decide product, architecture, data, API, or UX on their behalf. Re-read changed sections, check fences, search for old phrasing, and map each finding to its acceptance and boundary.
+If the minimal fix would change ownership, dependency direction, public API, or the failure model, stop and return `BLOCKED` to `$feature-planner`. Never loosen assertions or edit shared fixtures to pass.
 
-## Implementation fix
+## Report
 
-1. Re-check for blocking Open Questions; read only the cited or Allowed code and nearby tests.
-2. For non-obvious runtime or performance bugs: reproduce, minimize, state 2–4 falsifiable hypotheses, instrument only to test them (tag temporary logs uniquely and remove them), turn the reproduction into a regression test.
-3. Write or update the regression test named by Validation so it fails without the fix.
-4. Apply the minimal fix for one finding or a dependency-coherent group; a group never widens the file scope.
-5. Run the finding's validation, then the complete test set of every touched package and every affected stack, synchronously; quote raw summary lines.
-6. Complete Cleanup; leave no second authority, obsolete fallback, dead abstraction, or stale config.
-7. Audit the diff against the boundary, rule IDs, ownership and dependency invariants, secrets, and debug code.
+Per finding ID, one status:
 
-If the minimal fix would change ownership, dependency direction, public API, concurrency, or the failure model beyond the finding, stop and return to `$feature-planner`. Keep fixes simple and in local style; add no new variable, gate, retry, or fallback unless the finding requires it.
+- `READY_FOR_REVIEW`: logic fix done; evidence listed.
+- `AUTO_CLOSE_CANDIDATE`: deterministic fix; exact command and raw passing output.
+- `DISPUTED`: false, over-engineered, or contrary to the user's latest intent; `path:line` evidence.
+- `BLOCKED`: needs a decision or plan change; state it.
+- `INVALID`: the finding does not hold; `path:line` evidence.
 
-## Tests
-
-Prove the real contract: captured payloads or events for propagation bugs, exact order for sequences, negative cases (wrong session, disabled, permission, empty, malformed), boundary values, privacy of logs on success and failure paths. Never loosen assertions, delete coverage, or edit shared fixtures outside the boundary to make a finding pass. Tests run silently with bounded waits.
-
-## Evidence and handoff
-
-Per finding, record in the implementation record: `READY_FOR_REVIEW | BLOCKED | INVALID`; required-change, acceptance, validation, and cleanup evidence; boundary audit; branch; rule-ID evidence; files; simplicity and style impact; tests; commands and results; remaining manual checks; knowledge-ledger entry or `None`.
-
-Never claim `CLOSED` or accepted, and never commit before re-review closes the findings. Final response: finding IDs in fix order with status and evidence, what actually ran, residual risk. Hand off to `$cross-review` (or the orchestrator) with the original IDs, specifications, checklists, and closure criteria.
+Add files changed, commands run with results, and residual risk. Never claim `CLOSED` and never commit before closure. Hand off to `$cross-review` or the orchestrator with the original IDs.
