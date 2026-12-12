@@ -14,7 +14,7 @@ LINK_RE = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
 FRONTMATTER_RE = re.compile(r"\A---\r?\n(.*?)\r?\n---\r?\n", re.DOTALL)
 KEY_RE = re.compile(r"^([A-Za-z0-9_-]+):\s*(.*)$")
 PRIVATE_PATH_RE = re.compile(
-    r"(?:\b[A-Za-z]:[\\/]+Users[\\/]+|(?<![\w.~])/Users/|(?<![\w.~])/home/)"
+    r"(?:(?<![A-Za-z0-9_])[A-Za-z]:[\\/]+Users[\\/]+|(?<![A-Za-z0-9_.~])/Users/|(?<![A-Za-z0-9_.~])/home/)"
     r"([^\\/\s`'\"<>()\[\]|]*)"
 )
 PLACEHOLDER_USER_NAMES = {"", "user", "username", "example", "me", "you", "name", "runner"}

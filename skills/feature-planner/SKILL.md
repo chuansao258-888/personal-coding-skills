@@ -74,7 +74,7 @@ Size and dependency counts are investigation signals, not acceptance gates, unle
 
 Each phase: stable ID, goal, Allowed / Not Allowed / Deferred, prerequisites, Architecture Contract and rule IDs, likely files, acceptance IDs mapped to deliverables, named tests, verification commands, cleanup, manual checks. Prefer narrow vertical slices over "all backend, then all frontend"; do not mix broad refactoring with feature delivery.
 
-The implementation record tracks: phase status, review references, conformance evidence by rule ID, finding ledger (`OPEN | READY_FOR_REVIEW | AUTO_CLOSE_CANDIDATE | AUTO-CLOSED | CLOSED | DISPUTED | BLOCKED | INVALID`), files, tests, commands and results, manual checks actually done, deferred items.
+The implementation record tracks: phase status, review references, conformance evidence by rule ID, finding ledger (`OPEN | READY_FOR_REVIEW | AUTO_CLOSE_CANDIDATE | AUTO-CLOSED | CLOSED | DISPUTED | BLOCKED`), files, tests, commands and results, manual checks actually done, deferred items.
 
 ## Handoff
 

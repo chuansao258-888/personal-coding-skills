@@ -29,13 +29,14 @@ SECRET_PATTERNS = (
 TEMP_PATH_MARKERS = (
     "$CODEX_HOME/generated_images",
     ".codex/generated_images",
-    ".claude/",
+    ".claude/projects/",
+    ".claude/emulator-look",
     "claude-tool-results",
     "data:image/",
     "blob:",
 )
 PRIVATE_PATH_PATTERN = re.compile(
-    r"(?:\b[A-Za-z]:[\\/]+Users[\\/]+|(?<![\w.~])/Users/|(?<![\w.~])/home/)"
+    r"(?:(?<![A-Za-z0-9_])[A-Za-z]:[\\/]+Users[\\/]+|(?<![A-Za-z0-9_.~])/Users/|(?<![A-Za-z0-9_.~])/home/)"
     r"([^\\/\s`'\"<>()\[\]|]*)"
 )
 PLACEHOLDER_USER_NAMES = {"", "user", "username", "example", "me", "you", "name", "runner"}

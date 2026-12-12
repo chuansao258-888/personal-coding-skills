@@ -33,7 +33,7 @@ outside the target go under `Future Enhancement`, never as findings.
 
 ## Statuses
 
-Fixer: `READY_FOR_REVIEW | AUTO_CLOSE_CANDIDATE | DISPUTED | BLOCKED | INVALID`.
+Fixer: `READY_FOR_REVIEW | AUTO_CLOSE_CANDIDATE | DISPUTED | BLOCKED`.
 Reviewer: `OPEN | CLOSED | AUTO-CLOSED`. `DISPUTED` and round-limit leftovers
 go to the user or orchestrator (`ESCALATED`).
 

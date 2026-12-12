@@ -1,6 +1,6 @@
 ---
 name: apply-review-fix
-description: Use when applying P1 findings from an implementation review, or an orchestrator's fix round. Stays on the reviewed task branch, consumes six-field Finding IDs within their boundaries, makes only the minimal change, disputes false or over-engineered findings instead of arguing, and returns READY_FOR_REVIEW, AUTO_CLOSE_CANDIDATE, DISPUTED, BLOCKED, or INVALID within the hard round limit.
+description: Use when applying P1 findings from an implementation review, or an orchestrator's fix round. Stays on the reviewed task branch, consumes six-field Finding IDs within their boundaries, makes only the minimal change, disputes false or over-engineered findings instead of arguing, and returns READY_FOR_REVIEW, AUTO_CLOSE_CANDIDATE, DISPUTED, or BLOCKED within the hard round limit.
 ---
 
 # Apply Review Fix
@@ -34,7 +34,7 @@ Take findings in the review's order. Repair P1s; fix a P2 only alongside a P1 in
 2. For non-obvious runtime bugs: reproduce, state 2–4 falsifiable hypotheses, instrument only to test them, remove temporary logs.
 3. Write or update the regression test so it fails without the fix.
 4. Apply the minimal fix inside `Do`; never touch `Do Not Touch`.
-5. Run the finding's `Verification`, then the full test set of every touched package; quote raw summary lines.
+5. Run the finding's `Verification`. A single-task fix then runs the full test set of every touched package; an orchestrated parallel-batch fix runs only the finding's verification and the failed targets named in the dispatch. Quote raw summary lines.
 6. Audit the diff: boundary, cleanup, secrets, debug code.
 
 If the minimal fix would change ownership, dependency direction, public API, or the failure model, stop and return `BLOCKED` to `$feature-planner`. Never loosen assertions or edit shared fixtures to pass.
@@ -47,6 +47,5 @@ Per finding ID, one status:
 - `AUTO_CLOSE_CANDIDATE`: deterministic fix; exact command and raw passing output.
 - `DISPUTED`: false, over-engineered, or contrary to the user's latest intent; `path:line` evidence.
 - `BLOCKED`: needs a decision or plan change; state it.
-- `INVALID`: the finding does not hold; `path:line` evidence.
 
 Add files changed, commands run with results, and residual risk. Never claim `CLOSED` and never commit before closure. Hand off to `$cross-review` or the orchestrator with the original IDs.

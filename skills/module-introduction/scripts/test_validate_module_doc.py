@@ -169,6 +169,43 @@ class DocumentValidationTest(unittest.TestCase):
         self.assertNotIn("/Users/example", rendered)
         self.assertIn("claude-tool-results", rendered)
 
+    def test_detects_private_paths_adjacent_to_chinese_text(self) -> None:
+        document = self.write_document(
+            "# 模块\n\n```mermaid\nA --> B\n```\n\n"
+            # Assembled at runtime so this source file holds no literal private path.
+            + "位于/" + "home/alice/x、路径C:" + "\\" + "Users\\bob\\repo。\n\n"
+            "## 证据索引\n\n已核实。\n"
+        )
+
+        errors, _ = validate_document(document, allow_no_mermaid=False)
+
+        rendered = "\n".join(errors)
+        self.assertIn("alice", rendered)
+        self.assertIn("bob", rendered)
+
+    def test_allows_claude_settings_but_rejects_narrowed_temp_markers(self) -> None:
+        document = self.write_document(
+            "# 模块\n\n```mermaid\nA --> B\n```\n\n"
+            "配置见 `.claude/settings.json`。\n\n## 证据索引\n\n已核实。\n"
+        )
+
+        errors, _ = validate_document(document, allow_no_mermaid=False)
+        self.assertEqual([], errors)
+
+        flagged = self.root / "flagged.md"
+        flagged.write_text(
+            "# 模块\n\n```mermaid\nA --> B\n```\n\n"
+            "缓存 .claude/projects/cache 与 .claude/emulator-look 为临时路径。\n\n"
+            "## 证据索引\n\n已核实。\n",
+            encoding="utf-8",
+        )
+
+        errors, _ = validate_document(flagged, allow_no_mermaid=False)
+
+        rendered = "\n".join(errors)
+        self.assertIn(".claude/projects/", rendered)
+        self.assertIn(".claude/emulator-look", rendered)
+
     def test_warns_only_for_strong_claims_in_prose(self) -> None:
         weak = self.write_document(
             "# 模块\n\n```mermaid\nA --> B\n```\n\n"
