@@ -13,7 +13,18 @@ NAME_RE = re.compile(r"^[a-z0-9-]{1,64}$")
 LINK_RE = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
 FRONTMATTER_RE = re.compile(r"\A---\r?\n(.*?)\r?\n---\r?\n", re.DOTALL)
 KEY_RE = re.compile(r"^([A-Za-z0-9_-]+):\s*(.*)$")
-PRIVATE_WINDOWS_PATH_RE = re.compile(r"[A-Za-z]:\\Users\\[^\\\r\n]+\\")
+PRIVATE_PATH_RE = re.compile(
+    r"(?:\b[A-Za-z]:[\\/]+Users[\\/]+|(?<![\w.~])/Users/|(?<![\w.~])/home/)"
+    r"([^\\/\s`'\"<>()\[\]|]*)"
+)
+PLACEHOLDER_USER_NAMES = {"", "user", "username", "example", "me", "you", "name", "runner"}
+FENCE_RE = re.compile(r"^\s*(`{3,}|~{3,})")
+INLINE_CODE_RE = re.compile(r"`+[^`\n]*`+")
+SKILL_MD_WARN_BYTES = 10 * 1024
+SKILL_MD_MAX_BYTES = 14 * 1024
+SKILL_MD_MAX_LINES = 500
+STANDARD_CORE_START = "## Precedence And Compliance"
+STANDARD_CORE_END_AFTER = "## Evidence"
 RULE_ID_RE = re.compile(r"^### ([A-Z][A-Z0-9]*-[0-9]{2})\b", re.MULTILINE)
 PROJECT_PLACEHOLDER_RE = re.compile(r"<[A-Z][A-Z0-9_]+>")
 REQUIRED_STANDARD_RULE_IDS = {
@@ -90,8 +101,78 @@ def check_trailing_whitespace(path: Path, text: str, errors: list[str]) -> None:
             fail(errors, f"{path}:{line_number}: trailing whitespace")
 
 
+def mask_markdown_code(text: str) -> str:
+    """Blank fenced and inline code so examples never count as links."""
+    masked: list[str] = []
+    opening: tuple[str, int] | None = None
+    for line in text.splitlines():
+        match = FENCE_RE.match(line)
+        if match:
+            marker = match.group(1)
+            if opening is None:
+                opening = (marker[0], len(marker))
+            elif marker[0] == opening[0] and len(marker) >= opening[1]:
+                opening = None
+            masked.append("")
+            continue
+        masked.append("" if opening is not None else INLINE_CODE_RE.sub("", line))
+    return "\n".join(masked)
+
+
+def check_private_paths(path: Path, text: str, errors: list[str]) -> None:
+    for match in PRIVATE_PATH_RE.finditer(text):
+        user = match.group(1)
+        if user.startswith(("$", "%", "{")) or user.lower() in PLACEHOLDER_USER_NAMES:
+            continue
+        line = text.count("\n", 0, match.start()) + 1
+        fail(errors, f"{path}:{line}: contains a private machine-specific path")
+
+
+def check_skill_size(path: Path, text: str, errors: list[str], warnings: list[str]) -> None:
+    size = len(text.encode("utf-8"))
+    if size > SKILL_MD_MAX_BYTES:
+        fail(errors, f"{path}: {size} bytes exceeds the {SKILL_MD_MAX_BYTES}-byte limit")
+    elif size > SKILL_MD_WARN_BYTES:
+        warnings.append(f"{path}: {size} bytes exceeds the {SKILL_MD_WARN_BYTES}-byte target")
+    if len(text.splitlines()) > SKILL_MD_MAX_LINES:
+        fail(errors, f"{path}: exceeds the {SKILL_MD_MAX_LINES}-line progressive-disclosure limit")
+
+
+def check_registered_directories(
+    skills_root: Path, expected_names: list[str], errors: list[str]
+) -> None:
+    for child in sorted(skills_root.iterdir()):
+        if child.is_dir() and child.name not in expected_names:
+            fail(errors, f"{child}: directory is not registered in skills-manifest.json")
+
+
+def standard_core(text: str) -> str | None:
+    start = text.find(STANDARD_CORE_START)
+    evidence = text.find(STANDARD_CORE_END_AFTER + "\n", start)
+    if start < 0 or evidence < 0:
+        return None
+    end = text.find("\n## ", evidence + len(STANDARD_CORE_END_AFTER))
+    return text[start:] if end < 0 else text[start:end]
+
+
+def check_standard_core_sync(
+    standard_path: Path, standard_text: str, template_path: Path, template_text: str,
+    errors: list[str],
+) -> None:
+    standard = standard_core(standard_text)
+    template = standard_core(template_text)
+    if standard is None or template is None:
+        fail(errors, f"{standard_path}: shared core section markers are missing")
+    elif standard != template:
+        fail(
+            errors,
+            f"{template_path}: shared core ({STANDARD_CORE_START} .. "
+            f"{STANDARD_CORE_END_AFTER}) differs from {standard_path.name}",
+        )
+
+
 def check_relative_links(path: Path, text: str, errors: list[str]) -> None:
-    for raw_target in LINK_RE.findall(text):
+    for raw_target in LINK_RE.findall(mask_markdown_code(text)):
         target = raw_target.strip().strip("<>")
         if not target or target.startswith(("#", "http://", "https://", "mailto:")):
             continue
@@ -126,6 +207,7 @@ def main() -> int:
     repo_root = Path(__file__).resolve().parents[1]
     manifest_path = repo_root / "skills-manifest.json"
     errors: list[str] = []
+    warnings: list[str] = []
 
     manifest_text = read_utf8(manifest_path, errors)
     if manifest_text is None:
@@ -138,6 +220,7 @@ def main() -> int:
         fail(errors, "skills-manifest.json: duplicate skill names")
 
     skills_root = repo_root / "skills"
+    check_registered_directories(skills_root, expected_names, errors)
     discovered = sorted(
         path.name for path in skills_root.iterdir()
         if path.is_dir() and (path / "SKILL.md").is_file()
@@ -173,8 +256,7 @@ def main() -> int:
             fail(errors, f"{skill_md}: frontmatter name does not match folder")
         if not fields.get("description"):
             fail(errors, f"{skill_md}: description is empty")
-        if len(skill_text.splitlines()) > 500:
-            fail(errors, f"{skill_md}: exceeds the 500-line progressive-disclosure limit")
+        check_skill_size(skill_md, skill_text, errors, warnings)
         check_trailing_whitespace(skill_md, skill_text, errors)
         check_relative_links(skill_md, skill_text, errors)
 
@@ -197,8 +279,9 @@ def main() -> int:
                 file_text = read_utf8(file_path, errors)
                 if file_text is not None:
                     check_trailing_whitespace(file_path, file_text, errors)
-                    if PRIVATE_WINDOWS_PATH_RE.search(file_text):
-                        fail(errors, f"{file_path}: contains a private machine-specific path")
+                    check_private_paths(file_path, file_text, errors)
+                    if file_path.suffix.lower() == ".md" and file_path != skill_md:
+                        check_relative_links(file_path, file_text, errors)
 
     repository_files = [
         repo_root / "README.md",
@@ -216,6 +299,8 @@ def main() -> int:
         if file_text is None:
             continue
         check_trailing_whitespace(file_path, file_text, errors)
+        if file_path.name != "validate_skills.py":
+            check_private_paths(file_path, file_text, errors)
         if file_path.suffix.lower() == ".md":
             check_relative_links(file_path, file_text, errors)
 
@@ -246,6 +331,13 @@ def main() -> int:
             errors,
             allow_project_placeholders=True,
         )
+        if standard_text is not None:
+            check_standard_core_sync(
+                standard_path, standard_text, template_path, template_text, errors
+            )
+
+    for warning in warnings:
+        print(f"WARN: {warning}")
 
     if errors:
         print("Skill validation failed:", file=sys.stderr)

@@ -153,7 +153,9 @@ class DocumentValidationTest(unittest.TestCase):
     def test_rejects_private_paths_and_tool_local_markers(self) -> None:
         document = self.write_document(
             "# 模块\n\n```mermaid\nA --> B\n```\n\n"
-            "C:\\Users\\alice\\repo、C:/Users/bob/repo、/Users/carol/x、/home/dave/x、"
+            # Assembled at runtime so this source file holds no literal private path.
+            + "C:\\" + "Users\\alice\\repo、C:/" + "Users/bob/repo、/" + "Users/carol/x、/"
+            + "home/dave/x、"
             "tmp/claude-tool-results/a.txt\n\n"
             "占位示例 /home/user/project 与 /Users/example/project 允许。\n\n## 证据索引\n\n已核实。\n"
         )

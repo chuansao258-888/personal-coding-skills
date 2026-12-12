@@ -48,6 +48,13 @@ Contract. Implementations must provide Architecture Conformance Evidence.
 Reviews must cite the violated rule IDs. A justified exception must state its
 scope, reason, risk, and verification; never silently weaken a rule.
 
+Applicability by project mode:
+
+- `CLEAN`, `LOGIC`, `SIMP`, `ARC`, `CONS`, `ERR`, `TEST`, `SEC`, `OBS`,
+  `CHANGE`, `EVID`, and `DOC-01` apply to Standard and Full projects.
+- `DOC-02`–`DOC-07` apply to Full and product-delivery projects only.
+- Lite projects follow `AGENTS.md` red lines and may skip this standard.
+
 ## Clean Code And Readability
 
 ### CLEAN-01 Readable Control Flow
@@ -63,9 +70,6 @@ scope, reason, risk, and verification; never silently weaken a rule.
   automatic failure. Simplify it or explain why the nested structure represents
   the domain more clearly.
 
-Evidence: changed control-flow paths, complexity reduction, and tests for the
-important branches.
-
 ### CLEAN-02 Cohesive Functions, Classes, And Modules
 
 - Give each function, class, and module one coherent responsibility and one
@@ -75,9 +79,6 @@ important branches.
 - Do not extract a helper that merely renames one expression or forwards every
   argument unchanged.
 - A local requirement should change the smallest coherent set of files.
-
-Evidence: responsibility statement, callers, owned state, and why each changed
-unit belongs in the same capability.
 
 ### CLEAN-03 Meaningful Naming And Domain Vocabulary
 
@@ -93,8 +94,6 @@ unit belongs in the same capability.
 - Do not encode temporary sequence numbers, author names, or `final`/`new`/`old`
   suffixes into durable names.
 
-Evidence: nearby naming conventions and terminology sources followed.
-
 ### CLEAN-04 Comments Explain Why
 
 - Use comments for intent, invariants, constraints, non-obvious trade-offs,
@@ -107,8 +106,6 @@ Evidence: nearby naming conventions and terminology sources followed.
 - Public documentation comments must describe observable contracts, not private
   implementation steps that can drift.
 
-Evidence: comments remain necessary after the code is read without them.
-
 ### CLEAN-05 Explicit Data Transformations
 
 - Make validation, normalization, mapping, unit conversion, and defaulting
@@ -118,8 +115,6 @@ Evidence: comments remain necessary after the code is read without them.
 - Preserve field meaning, units, nullability, versioning, and error semantics
   across transformations.
 - Name lossy conversion, truncation, clamping, fallback, and redaction directly.
-
-Evidence: input-to-output mapping and round-trip or boundary tests.
 
 ### CLEAN-06 Complexity Signals Are Not Mechanical Quotas
 
@@ -131,8 +126,6 @@ Evidence: input-to-output mapping and round-trip or boundary tests.
   pass-through methods.
 - Record why unavoidable complexity exists and protect it with focused tests.
 
-Evidence: complexity delta and the simpler alternatives considered.
-
 ## Logic And State
 
 ### LOGIC-01 One Authoritative Rule And State Owner
@@ -143,8 +136,6 @@ Evidence: complexity delta and the simpler alternatives considered.
   or mutating internal state directly.
 - A replacement removes or delegates the superseded path so two authorities
   cannot drift.
-
-Evidence: owner, authoritative method or policy, callers, and stale-rule search.
 
 ### LOGIC-02 Distinguish Outcomes
 
@@ -162,9 +153,6 @@ Keep these outcomes distinguishable when relevant:
 Do not collapse different meanings into `null`, `false`, an empty collection,
 or a generic success response.
 
-Evidence: types or contracts representing each outcome and tests for boundary
-cases.
-
 ### LOGIC-03 Preserve Ordering, Invariants, And Atomicity
 
 - State required operation order and invariants close to the authoritative code.
@@ -175,8 +163,6 @@ cases.
 - Use the simplest mechanism that satisfies the risk: constraint, version,
   idempotency key, state transition, lock, compare-and-set, outbox, or
   compensation.
-
-Evidence: transaction or concurrency boundary, failure window, and tests.
 
 ## Simplicity And Abstraction
 
@@ -189,8 +175,6 @@ Evidence: transaction or concurrency boundary, failure window, and tests.
 - Small local duplication is preferable to a false shared abstraction.
 - Remove obsolete branches, configuration, tests, and comments replaced by the
   change.
-
-Evidence: allowed diff, non-goals, cleanup, and avoided adjacent changes.
 
 ### SIMP-02 New Complexity Must Earn Its Keep
 
@@ -223,8 +207,6 @@ useful later" is not sufficient.
 - Make dependencies explicit rather than retrieving them through globals or
   unrelated service locators.
 
-Evidence: responsibility, dependency direction, and actual consumers.
-
 ## Architecture And Boundaries
 
 ### ARC-01 Capability Cohesion And Change Locality
@@ -250,8 +232,6 @@ Evidence: responsibility, dependency direction, and actual consumers.
   transport details across capability boundaries.
 - Every layer and conversion must add protocol translation, orchestration,
   rules, permission, transaction ownership, or infrastructure isolation.
-
-Evidence: public surface and the value of every added hop.
 
 ## Consistency
 
@@ -451,6 +431,12 @@ Plans record applicable rule IDs and required proof. Implementations record
 actual ownership, dependency, public/data, transaction, error, complexity,
 cleanup, and verification evidence. Reviews check those claims against the
 diff, code, tests, and runtime results.
+
+For each rule, the evidence is what the rule itself names: the changed path
+and its tests (`CLEAN`, `LOGIC`, `TEST`), the owner, callers, and dependency
+direction (`ARC`, `SIMP`), the boundary and failure window (`ERR`, `LOGIC-03`),
+or the diff, cleanup search, and commands actually run (`CHANGE`, `DOC`).
+Cite `path:line`, command output, or a measurement.
 
 A checkbox without a file, diff, command, test, or runtime artifact is not
 proof.

@@ -36,7 +36,7 @@ TEMP_PATH_MARKERS = (
 )
 PRIVATE_PATH_PATTERN = re.compile(
     r"(?:\b[A-Za-z]:[\\/]+Users[\\/]+|(?<![\w.~])/Users/|(?<![\w.~])/home/)"
-    r"([^\\/\s`'\"<>()\[\]]*)"
+    r"([^\\/\s`'\"<>()\[\]|]*)"
 )
 PLACEHOLDER_USER_NAMES = {"", "user", "username", "example", "me", "you", "name", "runner"}
 HIGH_RISK_TERMS = (
