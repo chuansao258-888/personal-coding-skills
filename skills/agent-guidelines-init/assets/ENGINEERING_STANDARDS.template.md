@@ -54,6 +54,7 @@ Applicability by project mode:
 - `CLEAN`, `LOGIC`, `SIMP`, `ARC`, `CONS`, `ERR`, `TEST`, `SEC`, `OBS`,
   `CHANGE`, `EVID`, and `DOC-01` apply to Standard and Full projects.
 - `DOC-02`–`DOC-07` apply to Full and product-delivery projects only.
+- `DOC-08` applies whenever a project keeps a documentation tree.
 - Lite projects follow `AGENTS.md` red lines and may skip this standard.
 
 ## Clean Code And Readability
@@ -375,7 +376,13 @@ performed.
 - Lead with the current state and the decision; history goes below or into
   the archive. Prefer tables for rules (ID, MUST, test) and short prose for
   reasons.
-- Keep a document under about 600 lines; split by subject when it grows.
+- Treat about 600 lines as a review signal, not a hard limit. Split when a
+  document carries several independent responsibilities, when different tasks
+  need only a part of it, when unrelated sections are loaded repeatedly, or
+  when parts change at clearly different rates.
+- Split by subject into sub-files and keep the top-level file as an overview
+  and index. The top-level file links to its sub-files and never restates
+  their rules (`DOC-02`).
 - Use plain words and the product's vocabulary, define abbreviations once,
   and cite code by `path:line`. Do not paste logs, transcripts, or secrets.
 - Every relative link and path reference must resolve; check them before
@@ -407,6 +414,19 @@ performed.
   section, a test, and a measured result; a gap in that chain is a finding.
 - The Test Report holds only measured results tied to a commit, environment,
   and date. Unrun tests read `NOT RUN`; never pre-fill expected numbers.
+
+### DOC-08 Progressive Context Loading
+
+- Load the fewest documents that are sufficient for the task. Start from the
+  entry point (`AGENTS.md`), then the standard and the documentation index,
+  then only the contracts, interface specs, and plans the task touches.
+- Route through the documentation index instead of reading the whole tree. Do
+  not load unrelated contracts, and do not load the archive unless historical
+  evidence is required.
+- Expand the reading set only by real dependency: a contract the change
+  touches, or a module it depends on.
+- Every document states its owner and its scope, so a reader can decide
+  whether to load it without opening it.
 
 ### CHANGE-01 Cleanup Is Part Of The Change
 

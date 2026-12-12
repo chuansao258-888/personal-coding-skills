@@ -39,6 +39,20 @@ Commands that could not be discovered: <NONE_OR_LIST>.
 - Inspect `git status --short --branch` first; preserve unrelated changes.
 - Never push or open a PR unless the user asks.
 
+## Context Loading Protocol [Standard+]
+
+Load the fewest documents that are sufficient for the task.
+
+- **L0 entry:** this file — routing, red lines, structure.
+- **L1 standard and index:** `ENGINEERING_STANDARDS.md` and `docs/README.md` — shared rules, document ownership, routing.
+- **L2 task contracts:** only the requirements, module contracts, and interface specs this task touches.
+- **L3 execution material:** the current plan, the changed source, its tests, and runtime evidence.
+- **Archive:** not loaded unless historical evidence is required.
+
+Route through the documentation index instead of reading the whole tree, and
+expand the reading set only by real dependency. The repository's documentation
+standard defines the protocol, the index format, and the size guidance.
+
 ## Project Knowledge & Pitfalls [Standard+]
 
 | ID | Area | Verified knowledge or pitfall | Required action | Evidence |
@@ -102,6 +116,9 @@ Skip steps that do not apply and use the smallest matching skill.
   status lines, archive instead of delete.
 - [Full] Product-facing: keep `docs/prd.md`, `docs/tech-spec.md`, and
   `docs/test-report.md` traceable (`DOC-07`).
+- [Standard+] Route through the documentation index and load only the
+  documents a task needs (`DOC-08`); keep the archive out of the default
+  reading set.
 
 ## Gitignore & Local Files
 

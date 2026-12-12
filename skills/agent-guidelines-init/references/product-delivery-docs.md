@@ -17,8 +17,17 @@ docs/
 
 Order: write the PRD before diagrams and code; write the Tech Spec before
 parallel implementation starts; fill the Test Report only from measured runs.
-Split any document that grows past about 600 lines (`DOC-05`), for example
-`docs/tech-spec/contracts.md`, and keep the top file as the index.
+Treat about 600 lines as a review signal, not a hard limit (`DOC-05`). Split
+when a document carries several independent responsibilities or when tasks
+need only a part of it, for example `docs/tech-spec/contracts.md`, and keep
+the top file as an overview and index that never restates its sub-files.
+
+`docs/tech-spec.md` is the entry point for technical documentation: global
+architecture, stack, decisions, and links to the documents that own the
+details. Module behaviour stays in the module contracts under
+`docs/architecture/modules/`, and wire or IPC contracts stay in `specs/`. Never
+keep a second module design document; one home owns the rules and the others
+link to it (`DOC-02`).
 
 ## 1. ID ownership
 
@@ -37,6 +46,12 @@ Each ID has exactly one home (`DOC-02`). Other documents link to it.
 | `TH-` | threat and its control | Tech Spec |
 | `TC-` | test case or scenario | Test Report |
 | `BUG-` | defect | Test Report (or the issue tracker, linked) |
+| `MOD-` | module behaviour rule | the module contract in `docs/architecture/modules/` |
+
+Keep the type prefix first and add a module infix for new IDs, so a search by
+type still works: `FR-INV-001`, `API-INV-001`, `TH-INV-001`, `TC-INV-001`,
+`MOD-INV-001`. Existing IDs are never renumbered to match a new convention
+(`DOC-02`); the infix applies to IDs created from now on.
 
 ## 2. Traceability matrix
 

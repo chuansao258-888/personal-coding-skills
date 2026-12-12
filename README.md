@@ -20,7 +20,7 @@ Each skill's rules live only in its own `SKILL.md`; this README only navigates.
 |---|---|---|
 | Lite | 脚本、快速原型、短期作业 | `.gitignore` 与一页 `AGENTS.md` |
 | Standard | 常规工程项目 | 加 [`ENGINEERING_STANDARDS.md`](ENGINEERING_STANDARDS.md)（`CLEAN`…`EVID`、`DOC-01`）、分支与评审规则 |
-| Full | 长期核心项目、产品交付、需验收项目 | 再加 `DOC-02`–`DOC-07` 文档体系与 PRD / Tech Spec / Test Report |
+| Full | 长期核心项目、产品交付、需验收项目 | 再加 `DOC-02`–`DOC-07` 文档体系与 PRD / Tech Spec / Test Report；有文档树时适用 `DOC-08` 按需加载 |
 
 ### 2. 工作流
 
@@ -53,10 +53,10 @@ flowchart TD
 | 技能 | 一句话 |
 |---|---|
 | [`agent-guidelines-init`](skills/agent-guidelines-init/SKILL.md) | 按 Lite / Standard / Full 初始化 Git、忽略规则、工程规范与 `AGENTS.md` |
-| [`feature-planner`](skills/feature-planner/SKILL.md) | Small 免计划、Medium 写裁定、Large 写完整计划与阶段边界 |
-| [`cross-review`](skills/cross-review/SKILL.md) | 六字段 Finding、仅 P1 阻塞、轮次上限、冻结复审与争议上抛 |
+| [`feature-planner`](skills/feature-planner/SKILL.md) | Small 免计划、Medium 写裁定、Large 写完整计划与阶段边界，并过 Documentation Architecture Gate、附 Documentation Contract |
+| [`cross-review`](skills/cross-review/SKILL.md) | 六字段 Finding、仅 P1 阻塞、轮次上限、冻结复审与争议上抛；并核对 Documentation Contract 与文档/代码一致性 |
 | [`apply-review-fix`](skills/apply-review-fix/SKILL.md) | 在边界内最小修复 P1，返回 `READY_FOR_REVIEW` / `AUTO_CLOSE_CANDIDATE` / `DISPUTED` 等状态 |
-| [`feature-implementer`](skills/feature-implementer/SKILL.md) | 实现已接受的阶段、裁定或派工，交付 `IMPLEMENTED_PENDING_REVIEW` |
+| [`feature-implementer`](skills/feature-implementer/SKILL.md) | 实现已接受的阶段、裁定或派工，交付 `IMPLEMENTED_PENDING_REVIEW`；只加载当前计划与相关契约，同阶段落实文档变更 |
 | [`cli-agent-orchestration`](skills/cli-agent-orchestration/SKILL.md) | 编排者掌握方向与验收，按不相交文件集并行派工，批量验证 |
 | [`module-introduction`](skills/module-introduction/SKILL.md) | Brief / Deep / Interview 三档中文模块文档，按证据核验当前实现 |
 
@@ -115,7 +115,7 @@ Seven cooperating coding-agent skills for repository guidance, planning, impleme
 |---|---|---|
 | Lite | scripts, quick prototypes, short assignments | `.gitignore` and a one-page `AGENTS.md` |
 | Standard | regular engineering projects | adds [`ENGINEERING_STANDARDS.md`](ENGINEERING_STANDARDS.md) (`CLEAN`…`EVID`, `DOC-01`), branch and review rules |
-| Full | long-lived core projects, product delivery, acceptance-judged work | adds the `DOC-02`–`DOC-07` documentation system and PRD / Tech Spec / Test Report |
+| Full | long-lived core projects, product delivery, acceptance-judged work | adds the `DOC-02`–`DOC-07` documentation system and PRD / Tech Spec / Test Report; `DOC-08` progressive context loading applies whenever a documentation tree exists |
 
 ### 2. Workflow
 
@@ -148,10 +148,10 @@ Only P1 blocks acceptance. From round 2 a re-review checks only the original P1s
 | Skill | One line |
 |---|---|
 | [`agent-guidelines-init`](skills/agent-guidelines-init/SKILL.md) | Lite / Standard / Full setup of Git, ignore rules, the engineering standard, and `AGENTS.md` |
-| [`feature-planner`](skills/feature-planner/SKILL.md) | Small needs no plan, Medium a ruling, Large a full plan with phase boundaries |
-| [`cross-review`](skills/cross-review/SKILL.md) | Six-field findings, P1-only blocking, round limits, frozen re-review, escalation |
+| [`feature-planner`](skills/feature-planner/SKILL.md) | Small needs no plan, Medium a ruling, Large a full plan with phase boundaries, the Documentation Architecture Gate, and a Documentation Contract |
+| [`cross-review`](skills/cross-review/SKILL.md) | Six-field findings, P1-only blocking, round limits, frozen re-review, escalation; also checks the Documentation Contract and document/code consistency |
 | [`apply-review-fix`](skills/apply-review-fix/SKILL.md) | Minimal in-boundary P1 fixes returning `READY_FOR_REVIEW`, `AUTO_CLOSE_CANDIDATE`, `DISPUTED`, and more |
-| [`feature-implementer`](skills/feature-implementer/SKILL.md) | Implements an accepted phase, ruling, or dispatch; hands off `IMPLEMENTED_PENDING_REVIEW` |
+| [`feature-implementer`](skills/feature-implementer/SKILL.md) | Implements an accepted phase, ruling, or dispatch; hands off `IMPLEMENTED_PENDING_REVIEW`; loads only the current plan and related contracts and applies documentation changes in the same phase |
 | [`cli-agent-orchestration`](skills/cli-agent-orchestration/SKILL.md) | The orchestrator owns direction and acceptance, dispatches file-disjoint lanes, verifies per batch |
 | [`module-introduction`](skills/module-introduction/SKILL.md) | Brief / Deep / Interview Chinese module docs verified against current code |
 

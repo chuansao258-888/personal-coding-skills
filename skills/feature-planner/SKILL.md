@@ -36,8 +36,36 @@ Return blocking questions with options and a recommendation. Never present `Opti
 2. Inspect the current code and its authoritative implementation before naming files.
 3. If the work ports or mirrors a reference, load [reference parity](references/reference-parity.md) and build its adaptation matrix.
 4. Write the behaviour rules, acceptance IDs, Architecture Contract, and phases.
-5. Write or update the plan and implementation record (status line, rules in the owning contract and linked from the plan, dated decision log: `DOC-02`–`DOC-05`).
+5. Write or update the plan and implementation record (status line, rules in the owning contract and linked from the plan, dated decision log: `DOC-02`–`DOC-05`, and the Documentation Contract below for Large plans).
 6. Product-facing or acceptance-judged project (`DOC-07`): if `docs/prd.md` is missing, write it first from the [product delivery templates](../agent-guidelines-init/references/product-delivery-docs.md); the plan links PRD IDs and maps each acceptance ID to a requirement.
+
+## Documentation Architecture Gate
+
+Before finalizing a plan, apply the repository's documentation mode (Lite, Standard, Full) and the [documentation standard](../agent-guidelines-init/references/documentation-standard.md):
+
+- Read the documentation index and the relevant contracts; do not load unrelated documents or the archive.
+- Identify the authoritative home of every new or changed requirement, rule, and interface.
+- Reuse an existing contract before creating a new one.
+- Create a dedicated contract for a new independent module when the project mode requires it.
+- Assess splitting by responsibility, cohesion, and context-loading cost; treat about 600 lines as a review signal, not a hard limit.
+- Preserve existing rule IDs; new IDs keep the type prefix and add a module infix.
+- Choose the documentation operation by task type; the standard maps task types to operations.
+- Include documentation changes, index updates, and test traceability in the plan.
+- Keep permanent contracts separate from temporary implementation plans.
+- Mark proposed behaviour as planned until verified.
+
+## Documentation Contract (Large only)
+
+| Document | Action | Owned IDs | Reason |
+|---|---|---|---|
+| `docs/prd.md` | UPDATE | `FR-MEM-001` | New requirement |
+| `docs/architecture/modules/memory.md` | CREATE | `MOD-MEM-001` | New module |
+| `docs/architecture/modules/runtime.md` | UPDATE | `MOD-RT-003` | Integration |
+| `docs/tech-spec.md` | UPDATE | — | Architecture |
+| `docs/README.md` | UPDATE | — | Module routing |
+| `docs/test-report.md` | UPDATE AFTER TEST | `TC-MEM-001` | Evidence |
+
+The reviewer checks this table for completeness; the implementer applies it in the same phase as the code.
 
 ## Large plan contents
 

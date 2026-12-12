@@ -12,20 +12,27 @@ Test Report of a product-facing project (`DOC-07`), use the
 
 ```text
 docs/
-  README.md                 index: what each folder holds, links to the indexes below
-  prd.md                    product requirements (DOC-07, product-facing projects)
-  tech-spec.md              technical design (DOC-07)
-  test-report.md            test and evaluation evidence (DOC-07)
+  README.md                 index and routing table (§10)
+  prd.md                    product requirements (DOC-07); split into prd/ when it grows
+  tech-spec.md              technical entry point: architecture, stack, ADRs, index
+  test-report.md            test summary and traceability matrix; detail in test-report/
   plans/                    one plan per feature or phase (temporary)
     README.md               index with status per plan
   architecture/             current truth (permanent)
+    README.md               index
     code-layout.md          file-level layout and structure rules
+    data-model.md           optional; schema and synchronisation
+    security.md             optional; threat model (TH-)
     modules/<module>.md     module contracts: rules, structure, tests
+      README.md             index
   decisions/                optional dated decision records
+  test-report/              per-suite detail, created on demand
   archive/
     README.md               index: date, document, reason, successor
 specs/                      interface specs (wire, IPC, file formats)
 ```
+
+Create sub-directories on demand; do not generate empty ones at initialization.
 
 Adapt names to the repository, but keep one index per folder and keep run
 logs, scratch notes, transcripts, and evidence dumps outside `docs/` (for
@@ -87,10 +94,11 @@ Status: PLANNED (2026-12-05)
 ## 1. Goal and scope
 ## 2. Rules (links to contract rule IDs; new rules are written in the contract)
 ## 3. Architecture Contract (files, layering, size caps)
-## 4. Phases and verification
-## 5. Deferred
-## 6. Open questions
-## 7. Decision log (dated; links only)
+## 4. Documentation Contract (documents, action, owned IDs, reason)
+## 5. Phases and verification
+## 6. Deferred
+## 7. Open questions
+## 8. Decision log (dated; links only)
 ```
 
 ## 7. Archive index row
@@ -110,3 +118,115 @@ Status: PLANNED (2026-12-05)
 5. Update the agent guide (`AGENTS.md` or equivalent) and every language
    version of the README.
 6. Check that every relative link and path resolves.
+
+## 9. Document ownership
+
+| Content | Authoritative home |
+|---|---|
+| Product requirement, goal, metric | `docs/prd.md`, or `docs/prd/<subject>.md` |
+| Global architecture, stack, decision | `docs/tech-spec.md` |
+| Module behaviour, structure, tests | `docs/architecture/modules/<module>.md` |
+| Wire or IPC contract | `specs/` |
+| Threat and control | `docs/architecture/security.md` or the Tech Spec |
+| Measured result, defect | `docs/test-report.md`, or `docs/test-report/<suite>.md` |
+| Temporary phase plan | `docs/plans/<feature>.md` |
+
+`docs/tech-spec.md` is the entry point for technical documentation: it carries
+the global view and links to the documents that own the details. Never keep a
+second module design document, for example both `docs/tech-spec/<module>.md`
+and `docs/architecture/modules/<module>.md`. One of them owns the rules and
+the others only link (`DOC-02`).
+
+## 10. Index as a routing table
+
+An index is a routing table for readers and agents, not a link list.
+
+```markdown
+## Module Routing
+
+| Module | Source scope | Contract | Dependencies |
+|---|---|---|---|
+| Auth | `src/auth/**` | `architecture/modules/auth.md` | Session |
+| Billing | `src/billing/**` | `architecture/modules/billing.md` | Auth |
+
+## Global Constraints
+
+- Security: `architecture/security.md`
+- Data model: `architecture/data-model.md`
+- Code layout: `architecture/code-layout.md`
+
+## Active Work
+
+- `plans/README.md`
+
+## Historical Documents
+
+- `archive/README.md` — do not load unless historical evidence is needed.
+```
+
+A task that changes `src/billing/**` routes to the Billing contract and reads
+Auth only when the change actually touches that dependency.
+
+## 11. Context loading protocol
+
+Load the fewest documents that are sufficient for the task (`DOC-08`).
+
+| Level | Load | Why |
+|---|---|---|
+| L0 | `AGENTS.md` | routing, red lines, structure |
+| L1 | `ENGINEERING_STANDARDS.md`, `docs/README.md` | shared rules, ownership, routing |
+| L2 | the requirements, contracts, and specs this task touches | task-specific authority |
+| L3 | the current plan, changed source, its tests, runtime evidence | execution material |
+| — | `docs/archive/**` | not loaded unless historical evidence is required |
+
+Per-agent reading strategy:
+
+| Agent | Read first | On demand |
+|---|---|---|
+| Feature Planner | requirements, architecture, module contracts | ADRs, reference implementation |
+| Feature Implementer | current plan, module contracts | API, data model |
+| Cross Reviewer | plan, cited rules, diff | requirements, test evidence |
+| Apply Review Fix | finding, module contracts | involved tests |
+| Orchestrator | project index, task state, acceptance criteria | agent reports |
+| Module Introduction | module contracts, source | architecture, runtime, evaluation |
+
+Expand the reading set by real dependency for cross-module work; never load the
+whole `docs/` tree by default.
+
+## 12. Size guidance
+
+About 600 lines is a review signal, not a hard limit (`DOC-05`). Line count
+does not map to tokens: a dense interface table can cost more context than
+prose. Suggested ranges, as guidance only:
+
+| Document | Suggested lines | Loaded |
+|---|---|---|
+| `AGENTS.md` | 50–150 | default entry |
+| `SKILL.md` | 50–200 | on skill trigger |
+| Documentation index | 30–100 | per task |
+| Engineering standard | 300–600 | non-trivial tasks |
+| Module contract | 100–400 | per module |
+| Feature plan | 100–300 | per task |
+| Detailed test report | 100–500 | on demand |
+
+Split when a document carries several independent responsibilities, when
+different tasks need only a part of it, when unrelated sections are loaded
+repeatedly, or when parts change at clearly different rates. Keep the
+top-level file as an overview and index that links to its sub-files and never
+restates their rules.
+
+## 13. Documentation operation by task type
+
+| Task | Documentation operation |
+|---|---|
+| Simple bug fix | no new plan; update a contract only when a rule changes |
+| New feature in an existing module | update the existing module contract |
+| New independent module | create its contract and update the index |
+| Cross-module feature | update the affected contracts and create a plan |
+| New public API | update the authoritative interface spec |
+| Architecture change | update the Tech Spec or add an ADR |
+| Document with too many responsibilities | evaluate a split by responsibility |
+| Module replaced | update the contract and archive the obsolete document |
+
+A new feature is not a new module, and a new module does not automatically need
+the full product-delivery set; the project's mode still decides.
