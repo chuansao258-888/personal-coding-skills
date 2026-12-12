@@ -1,4 +1,4 @@
 interface:
   display_name: "Agent Guidelines Init"
   short_description: "Lite/Standard/Full repo init: Git, ignores, AGENTS.md"
-  default_prompt: "Use $agent-guidelines-init to pick Lite, Standard, or Full mode, initialize Git when absent, audit AI-coding ignore rules, merge ENGINEERING_STANDARDS.md when the mode needs it, and write AGENTS.md from the template with real commands and stable rule IDs."
+  default_prompt: "Use $agent-guidelines-init to pick Lite, Standard, or Full mode, initialize Git when absent, audit AI-coding ignore rules, merge ENGINEERING_STANDARDS.md when the mode needs it, write AGENTS.md from the template with real commands and stable rule IDs, and upgrade an already-initialized repository when asked."

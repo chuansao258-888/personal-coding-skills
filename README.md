@@ -52,7 +52,7 @@ flowchart TD
 
 | 技能 | 一句话 |
 |---|---|
-| [`agent-guidelines-init`](skills/agent-guidelines-init/SKILL.md) | 按 Lite / Standard / Full 初始化 Git、忽略规则、工程规范与 `AGENTS.md` |
+| [`agent-guidelines-init`](skills/agent-guidelines-init/SKILL.md) | 按 Lite / Standard / Full 初始化 Git、忽略规则、工程规范与 `AGENTS.md`；并可轻量升级已初始化仓库的规范 |
 | [`feature-planner`](skills/feature-planner/SKILL.md) | Small 免计划、Medium 写裁定、Large 写完整计划与阶段边界，并过 Documentation Architecture Gate、附 Documentation Contract |
 | [`cross-review`](skills/cross-review/SKILL.md) | 六字段 Finding、仅 P1 阻塞、轮次上限、冻结复审与争议上抛；并核对 Documentation Contract 与文档/代码一致性 |
 | [`apply-review-fix`](skills/apply-review-fix/SKILL.md) | 在边界内最小修复 P1，返回 `READY_FOR_REVIEW` / `AUTO_CLOSE_CANDIDATE` / `DISPUTED` 等状态 |
@@ -147,7 +147,7 @@ Only P1 blocks acceptance. From round 2 a re-review checks only the original P1s
 
 | Skill | One line |
 |---|---|
-| [`agent-guidelines-init`](skills/agent-guidelines-init/SKILL.md) | Lite / Standard / Full setup of Git, ignore rules, the engineering standard, and `AGENTS.md` |
+| [`agent-guidelines-init`](skills/agent-guidelines-init/SKILL.md) | Lite / Standard / Full setup of Git, ignore rules, the engineering standard, and `AGENTS.md`; also upgrades an already-initialized repository |
 | [`feature-planner`](skills/feature-planner/SKILL.md) | Small needs no plan, Medium a ruling, Large a full plan with phase boundaries, the Documentation Architecture Gate, and a Documentation Contract |
 | [`cross-review`](skills/cross-review/SKILL.md) | Six-field findings, P1-only blocking, round limits, frozen re-review, escalation; also checks the Documentation Contract and document/code consistency |
 | [`apply-review-fix`](skills/apply-review-fix/SKILL.md) | Minimal in-boundary P1 fixes returning `READY_FOR_REVIEW`, `AUTO_CLOSE_CANDIDATE`, `DISPUTED`, and more |

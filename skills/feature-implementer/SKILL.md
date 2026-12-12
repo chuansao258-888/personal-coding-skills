@@ -12,7 +12,7 @@ Implement the approved scope faithfully, keep the change scoped, prove it with t
 - **Branch:** `git status --short --branch`. Plan, implementation, fix, and re-review share one branch (repository convention, else `feat/<task-slug>`). Switch or create only from a clean worktree; never stash, reset, or carry unrelated changes.
 - **Source of truth:** latest explicit user instruction > approved plan > implementation record > current code > reference behaviour > general practice.
 - **Intent:** never satisfy a difficulty by dropping, deferring, narrowing, or weakening a requested capability. If the plan and the latest user intent diverge, stop and ask.
-- **Standards:** read `AGENTS.md`, `ENGINEERING_STANDARDS.md` (or equivalent), glossary, ADRs, and the knowledge ledger; cite rule IDs.
+- **Standards:** read `AGENTS.md` and the applicable engineering standard; route to task-relevant glossary entries, ADRs, knowledge entries, and contracts through `DOC-08`; cite rule IDs.
 - **Context:** load the current plan and the contracts, specs, and tests it names; do not load unrelated contracts or the archive. Expand by real dependency when the change crosses module boundaries.
 - Never push or open a PR unless asked. Never quote secrets. Preserve unrelated changes.
 
@@ -35,7 +35,7 @@ Proceed only when prerequisite phases are accepted, no unresolved Open Question,
 - No interface, factory, wrapper, retry, cache, fallback, or compatibility layer without a present reason (`SIMP-02`). Keep empty, rejection, failure, timeout, and degradation distinguishable.
 - Match local style; do not reformat unrelated code. Split along responsibilities instead of growing a god file.
 - Remove superseded code, config, tests, and comments; search for stale references. Comments only for non-obvious reasoning.
-- Apply the plan's Documentation Contract in the same phase as the code: contract, index, and traceability updates are part of the phase, not follow-up work.
+- Apply the plan's Documentation Contract in the same phase as the code: contract, index, and traceability updates are part of the phase, not follow-up work; move implemented rule rows to `IMPLEMENTED_PENDING_REVIEW`.
 
 If conformance needs a new architecture decision or a prohibited surface, stop and return to `$feature-planner`.
 

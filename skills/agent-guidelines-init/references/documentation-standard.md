@@ -1,12 +1,25 @@
 # Documentation Standard
 
-Load on demand: Full mode only (see `SKILL.md`).
+Load on demand (see `SKILL.md`). Sections 1–8 apply to Full mode; sections
+9–13 apply whenever a project keeps a documentation tree or module contracts
+(Standard and Full).
 
-Practical companion to rules `DOC-01`–`DOC-07` in `ENGINEERING_STANDARDS.md`.
+Practical companion to rules `DOC-01`–`DOC-08` in `ENGINEERING_STANDARDS.md`.
 Use it when initializing a repository's documentation, writing a plan or
 contract, or cleaning up a documentation tree. For the PRD, Tech Spec, and
 Test Report of a product-facing project (`DOC-07`), use the
 [product delivery documents](product-delivery-docs.md) templates.
+
+Mode applicability:
+
+| Rule or section | Lite | Standard | Full |
+|---|---|---|---|
+| `DOC-01` documentation paired with behaviour | on demand | yes | yes |
+| `DOC-02`–`DOC-07` documentation system | — | — | yes |
+| `DOC-08` progressive context loading | with a documentation tree | with a documentation tree | yes |
+| Module documentation index | optional | on demand | yes |
+| Documentation Contract in a plan | on demand | Large plans | Large plans |
+| PRD / Tech Spec / Test Report | — | on demand | product delivery |
 
 ## 1. Layout
 
@@ -66,12 +79,25 @@ Allowed states: `PLANNED`, `IN REVIEW`, `IMPLEMENTED (commit)`,
 ## 4. Rule table (module contract)
 
 ```markdown
-| Rule ID | MUST | Test |
-|---|---|---|
-| `MOD-B03` | Reads use the read pool; never wait on the writer. | `mod_b03_read_not_blocked_by_writer` |
+| Rule ID | MUST | Test | Status |
+|---|---|---|---|
+| `MOD-B03` | Reads use the read pool; never wait on the writer. | `mod_b03_read_not_blocked_by_writer` | CURRENT |
 ```
 
 A rule without a test, or a test without a rule, is a finding.
+
+Rule status keeps a shipped module from being marked as a whole:
+
+- `CURRENT` — the rule describes behaviour that is implemented and accepted.
+- `PLANNED` — the plan proposes a change. The proposed text stays in the plan,
+  so one rule ID never has two authorities (`DOC-02`).
+- `IMPLEMENTED_PENDING_REVIEW` — the change is implemented and still awaits
+  independent acceptance.
+
+Plan Review turns the proposal into the target contract (`PLANNED`).
+Implementation moves the row to `IMPLEMENTED_PENDING_REVIEW`. Independent
+acceptance updates the rule text and returns the row to `CURRENT`. A cancelled
+plan reverts the pending change and leaves `CURRENT` rules untouched.
 
 ## 5. Ruling entry (decision log or contract change note)
 

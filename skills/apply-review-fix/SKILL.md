@@ -12,6 +12,7 @@ Close each selected finding with the smallest correct change. Fix the reviewed i
 - **Branch:** `git status --short --branch`; stay on the reviewed task branch. Never stash, reset, or carry unrelated changes.
 - **Source of truth:** latest user instruction > approved plan > implementation record > current code.
 - **Intent:** never "fix" a finding by weakening the requirement.
+- **Context and documents:** load the relevant contract through `DOC-08`; keep affected documentation and test evidence aligned with the fix under `DOC-01`; never weaken an approved contract to justify the code.
 - **Orchestrated mode:** the dispatch is the contract; report gaps to the orchestrator; commit only if told.
 - Never push or open a PR unless asked. Never quote secrets.
 

@@ -20,7 +20,7 @@ Turn a rough request into a plan another agent can implement without inventing p
 - **Branch:** `git status --short --branch`. Plan, implementation, fix, and re-review share one branch (repository convention, else `feat/<task-slug>`). Switch or create only from a clean worktree; never stash, reset, or carry unrelated changes.
 - **Source of truth:** latest explicit user instruction > approved plan > implementation record > current code > reference behaviour > general practice.
 - **Intent:** never resolve a concern by dropping, deferring, narrowing, or weakening a requested capability without the user's approval. Keep phase and acceptance IDs stable once review starts.
-- **Standards:** read `AGENTS.md`, `ENGINEERING_STANDARDS.md` (or equivalent), glossary, ADRs, and the knowledge ledger; cite their rule IDs.
+- **Standards:** read `AGENTS.md` and the applicable engineering standard; route to task-relevant glossary entries, ADRs, knowledge entries, and contracts through `DOC-08`; cite their rule IDs.
 - **Orchestrated mode:** the orchestrator owns rulings and acceptance; report decisions and gaps to it.
 - Never push or open a PR unless asked. Never quote secret values.
 
@@ -41,7 +41,7 @@ Return blocking questions with options and a recommendation. Never present `Opti
 
 ## Documentation Architecture Gate
 
-Before finalizing a plan, apply the repository's documentation mode (Lite, Standard, Full) and the [documentation standard](../agent-guidelines-init/references/documentation-standard.md):
+Before finalizing a plan, apply the repository's documentation mode (Lite, Standard, Full) and the [documentation standard](../agent-guidelines-init/references/documentation-standard.md). When the project keeps no documentation tree, record that and skip the rest of this gate:
 
 - Read the documentation index and the relevant contracts; do not load unrelated documents or the archive.
 - Identify the authoritative home of every new or changed requirement, rule, and interface.
@@ -52,7 +52,7 @@ Before finalizing a plan, apply the repository's documentation mode (Lite, Stand
 - Choose the documentation operation by task type; the standard maps task types to operations.
 - Include documentation changes, index updates, and test traceability in the plan.
 - Keep permanent contracts separate from temporary implementation plans.
-- Mark proposed behaviour as planned until verified.
+- Mark a proposed rule `PLANNED` in its contract row and keep the proposed text in the plan; never mark a shipped module as planned.
 
 ## Documentation Contract (Large only)
 

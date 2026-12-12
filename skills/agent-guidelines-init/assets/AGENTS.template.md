@@ -11,7 +11,7 @@ sections marked [Full] are used only in Full mode.
 
 <PROJECT_PURPOSE_AND_STATUS>
 
-Read before planning or editing: <KEY_DOCS_AND_ADRS>.
+Read before planning or editing: <MUST_READ_DOCS>. Load task-relevant contracts, glossary entries, and ADRs through the documentation index (`DOC-08`).
 
 [Standard+] Read `ENGINEERING_STANDARDS.md` before non-trivial planning,
 implementation, review, or repair. Plans cite its stable rule IDs in an

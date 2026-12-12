@@ -15,7 +15,7 @@ Review is read-only. The only allowed mutation is the Phase Checkpoint commit be
 
 - **Branch:** start with `git status --short --branch`; review on the task's branch. Never stash, reset, or move unrelated changes.
 - **Source of truth:** latest explicit user instruction > approved plan > implementation record > current code > existing tests > general practice.
-- **Standards:** read `AGENTS.md`, `ENGINEERING_STANDARDS.md` (or equivalent), behaviour contracts, glossary, ADRs, knowledge ledger. Cite violated rule IDs.
+- **Standards:** read `AGENTS.md` and the applicable standard; route to contracts, glossary, ADRs, and ledger via `DOC-08`. Cite violated rule IDs.
 - **Context:** load the plan, the rules it cites, and the diff; load requirements and test evidence on demand. Check the plan's Documentation Contract for missing, duplicated, or conflicting documents and for drift between documents and code.
 - **Orchestrated mode:** the review produces findings and per-rule verdicts only; the orchestrator decides acceptance and commits.
 - Never push or open a PR unless the user asks.
