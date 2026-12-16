@@ -53,6 +53,7 @@ Load workflow skills explicitly; in orchestrated mode they defer rulings, accept
 | Executor fix round | `$apply-review-fix` the same way |
 | Accepted module walkthrough | `$module-introduction` |
 | Project-type specifics | [domain playbooks](references/domain-playbooks.md): SQL plans, UI demos and screenshots, build lock and memory, session-log recovery |
+| Hard gates | [enforcement gates](references/enforcement-gates.md) |
 
 ## Contract first
 
@@ -63,6 +64,11 @@ Load workflow skills explicitly; in orchestrated mode they defer rulings, accept
 5. **Backend and performance design:** data flow per action; tables, queries, indexes; API/IPC shapes and errors; functions to reuse by name; a latency budget per visible step with a named test or measurement; open risks.
 6. **Plan review:** one read-only executor, `path:line` or measured evidence per claim; you verify, revise in place, and dispatch once every P1 is ruled.
 7. **Dependencies and docs:** a new dependency needs a written reason and a pinned version; follow `DOC-02`–`DOC-07` (in Full mode) and `DOC-08` whenever the project keeps a documentation tree, and fold rulings into the owning contract before dispatch.
+
+## Foundation gates
+
+- A rule the user wants held gets one entry point and a guard whose error names it (`FOUND-01`, `FOUND-02`, `FOUND-04`); reminders are not enforcement. Freeze with a ratchet; gate edit, commit, merge, and release with no skip switch (`FOUND-03`, `FOUND-05`; [catalogue](references/enforcement-gates.md)).
+- Only the user's quoted, dated words relax a gate; rule every reuse-ignore in review.
 
 ## Executors and dispatch
 

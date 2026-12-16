@@ -92,6 +92,7 @@ Public API and data-model impact
 Transaction, concurrency, idempotency boundary
 Empty / rejection / failure / timeout / fallback semantics
 Patterns to reuse; new abstractions and their present justification
+Foundation entry points used or introduced (FOUND-01) and the guard for each rule (FOUND-02)
 Change-locality boundary; cleanup of superseded code, config, tests, docs
 Verification evidence required
 ```

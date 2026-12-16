@@ -14,6 +14,7 @@ rules into multiple documents.
 - [Simplicity And Abstraction](#simplicity-and-abstraction)
 - [Architecture And Boundaries](#architecture-and-boundaries)
 - [Consistency](#consistency)
+- [Foundation Layer And Enforcement Gates](#foundation-layer-and-enforcement-gates)
 - [Errors And Resilience](#errors-and-resilience)
 - [Testing And Verification](#testing-and-verification)
 - [Security, Privacy, And Observability](#security-privacy-and-observability)
@@ -51,7 +52,7 @@ scope, reason, risk, and verification; never silently weaken a rule.
 
 Applicability by project mode:
 
-- `CLEAN`, `LOGIC`, `SIMP`, `ARC`, `CONS`, `ERR`, `TEST`, `SEC`, `OBS`,
+- `CLEAN`, `LOGIC`, `SIMP`, `ARC`, `CONS`, `FOUND`, `ERR`, `TEST`, `SEC`, `OBS`,
   `CHANGE`, `EVID`, and `DOC-01` apply to Standard and Full projects.
 - `DOC-02`–`DOC-07` apply to Full and product-delivery projects only.
 - `DOC-08` applies whenever a project keeps a documentation tree.
@@ -253,6 +254,75 @@ useful later" is not sufficient.
 - When configuration changes, update defaults, environment documentation,
   validation, and tests together without exposing secret values.
 - Preserve one term and one semantic meaning across producer and consumer.
+
+## Foundation Layer And Enforcement Gates
+
+### FOUND-01 One Entry Point Per Repeated Pattern
+
+- Every pattern that recurs across a surface (UI controls, outcome feedback,
+  floating positions, motion and layer tokens, formatters, copy; backend error
+  classification, retry, command shell, background tasks, storage access,
+  logging and redaction, time and ids, HTTP clients, limits) has exactly one
+  entry point: a component, function, type, token, or module.
+- Code reaches the pattern only through that entry point. A second, parallel
+  implementation is a blocking review finding, even when it works.
+- When the project declares a foundation layer, it outranks the rest of this
+  standard for its surface; only a later explicit user decision overrides it.
+
+### FOUND-02 Guard Or Not Landed
+
+- Every machine-checkable foundation rule has a deterministic guard: a compiler
+  or linter ban, a scan test, an architecture test, or a size or geometry test.
+  A rule without a guard counts as not implemented.
+- Prefer the strongest available tool: compile-time bans (for example Clippy
+  `disallowed-methods`, typed error enums) over syntax-tree lint (ESLint
+  `no-restricted-syntax`, ast-grep, Ruff banned APIs) over text scans.
+- Guards only tighten. Loosening a pattern, widening an allowlist, skipping or
+  ignoring a guard test needs an explicit user decision with its date.
+
+### FOUND-03 Ratchet Freeze And Shrink-Only Exceptions
+
+- When a rule is adopted on existing code, record a baseline of current sites
+  per rule and file; from that day new or changed code may not add a site.
+  Counts may only fall; the baseline is rewritten only downward.
+- Exceptions live in one allowlist per rule with path, reason, and the user's
+  consent date. Any increase of a baseline or allowlist requires a waiver line
+  quoting the user's words and date in the commit message.
+- Stock sites migrate by plan; a migrated rule moves from the ratchet to the
+  strongest guard in `FOUND-02`.
+
+### FOUND-04 Navigational Errors And Reuse Lookup
+
+- Every guard message names the entry point to use (path and one-line usage),
+  so an agent that hits it can correct itself. Before an entry point exists,
+  the message names its planned home and forbids a parallel helper.
+- Keep a generated reuse catalog of shared exports (path, signature, first doc
+  line), refreshed by a gate that fails when it is stale, and a cheap search
+  command. Search it before writing any helper, hook, or component.
+- New functions and components are compared with the catalog (lexical or
+  embedding similarity); an overlap above threshold fails with the existing
+  symbol's location. The only exemption is an inline reuse-ignore comment with
+  a reason, and every exemption is ruled in review.
+- Duplicate code detection (token clones in changed files) and architecture
+  tests (dependency direction, where infrastructure types may be defined) back
+  up the catalog.
+
+### FOUND-05 Layered Gates Nobody Can Skip
+
+- Run gates at every layer an agent passes: after each edit (only the edited
+  file, under a second), at commit (staged files), at merge into an integration
+  or main branch (full check), and at release (full check that no skip switch
+  can bypass).
+- Block bypasses mechanically: skip-verify flags, hook-path overrides, and
+  edits of the hook directory are refused by the agent harness. A crashing gate
+  counts as failure, never as success.
+- Hand-off snapshot commits on task branches may run gates in warning mode so
+  work is never lost; integration merges always run them in failure mode.
+- Standard gate set beyond the foundation rules: focused-only tests and new
+  skipped tests or fewer assertions (TEST-02), contract drift between producer
+  and generated consumer types (CONS-02), append-only migrations, pinned
+  dependencies with a recorded reason, secrets and machine paths (SEC-01), and
+  paired documentation changes (DOC-01).
 
 ## Errors And Resilience
 

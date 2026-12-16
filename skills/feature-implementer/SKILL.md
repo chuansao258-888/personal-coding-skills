@@ -32,6 +32,7 @@ Proceed only when prerequisite phases are accepted, no unresolved Open Question,
 - One narrow vertical slice at a time inside `Allowed`; never touch `Not Allowed` or `Deferred`.
 - For bugs and behaviour changes, write the failing test first, make the smallest fix, refactor only when green. If TDD is impractical, say why.
 - One authority per business rule and one owner per state; no cross-module internals, reversed dependencies, cycles, or unplanned public surface.
+- Before writing a helper, hook, or component, search the repository's reuse catalog and use the foundation entry point for the pattern (`FOUND-01`, `FOUND-04`). When a gate fails, switch to the entry point it names. Never edit baselines, allowlists, or hooks, and never use bypass flags.
 - No interface, factory, wrapper, retry, cache, fallback, or compatibility layer without a present reason (`SIMP-02`). Keep empty, rejection, failure, timeout, and degradation distinguishable.
 - Match local style; do not reformat unrelated code. Split along responsibilities instead of growing a god file.
 - Remove superseded code, config, tests, and comments; search for stale references. Comments only for non-obvious reasoning.
