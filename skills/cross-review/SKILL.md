@@ -51,7 +51,7 @@ This list is the single source; other skills link here.
 - a change that reverses a recorded ruling; a "fix" that never reproduced the failure;
 - shared fixtures edited outside the task; revert residue; dead code that would reintroduce rejected behaviour;
 - platform or FFI code in non-platform layers; whole-file shell rewrites; machine-specific paths;
-- a parallel implementation of a pattern that has a foundation entry point (`FOUND-01`); a raised baseline or allowlist, a weakened guard, or a bypassed hook without the user's quoted waiver (`FOUND-02`, `FOUND-03`); an unjustified reuse-ignore exemption (`FOUND-04`).
+- a checkable rule delivered as text without its hard gate (`FOUND-02`); a parallel implementation of a pattern that has a foundation entry point (`FOUND-01`); a raised baseline or allowlist, a weakened guard, or a bypassed hook without the user's quoted waiver (`FOUND-02`, `FOUND-03`); an unjustified reuse-ignore exemption (`FOUND-04`).
 
 **Scope.** Exact phase scope; no narrowing of the user's capability; no unrequested endpoints, permissions, migrations, abstractions, or UI.
 

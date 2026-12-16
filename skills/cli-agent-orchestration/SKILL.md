@@ -57,7 +57,7 @@ Load workflow skills explicitly; in orchestrated mode they defer rulings, accept
 
 ## Contract first
 
-1. **Behaviour contract** in the repository: owners, files, numbered MUST rules with stable IDs, one named test per rule.
+1. **Behaviour contract** in the repository: owners, files, numbered MUST rules with stable IDs, one named test per rule, and a hard gate per checkable rule, generated first (`FOUND-02`).
 2. **Reference parity:** compare rule by rule; resolve to the reference's observed behaviour unless the user decided otherwise.
 3. **One home per ruling:** each dated ruling (user's words plus evidence) lives in one document; others link. Diagnose user bugs against the running app.
 4. **Structure, not line count:** split a file for several responsibilities, unrelated co-changes, a testable boundary, or parallel writers; size is only a signal.
@@ -67,8 +67,7 @@ Load workflow skills explicitly; in orchestrated mode they defer rulings, accept
 
 ## Foundation gates
 
-- A rule the user wants held gets one entry point and a guard whose error names it (`FOUND-01`, `FOUND-02`, `FOUND-04`); reminders are not enforcement. Freeze with a ratchet; gate edit, commit, merge, and release with no skip switch (`FOUND-03`, `FOUND-05`; [catalogue](references/enforcement-gates.md)).
-- Only the user's quoted, dated words relax a gate; rule every reuse-ignore in review.
+- Hard gates outrank all but the user: a rule gets one entry point and a gate naming it, freezes by ratchet, and is gated at edit, commit, merge, and release (`FOUND-01`–`FOUND-05`; [catalogue](references/enforcement-gates.md)). Only the user's dated words relax one.
 
 ## Executors and dispatch
 

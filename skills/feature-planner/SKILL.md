@@ -21,6 +21,7 @@ Turn a rough request into a plan another agent can implement without inventing p
 - **Source of truth:** latest explicit user instruction > approved plan > implementation record > current code > reference behaviour > general practice.
 - **Intent:** never resolve a concern by dropping, deferring, narrowing, or weakening a requested capability without the user's approval. Keep phase and acceptance IDs stable once review starts.
 - **Standards:** read `AGENTS.md` and the applicable engineering standard; route to task-relevant glossary entries, ADRs, knowledge entries, and contracts through `DOC-08`; cite their rule IDs.
+- **Hard gates first:** every checkable rule in the plan names its hard gate (tool, rule, failing proof), and the first phase delivers the gates (`FOUND-02`); a plan without them is not ready for review.
 - **Orchestrated mode:** the orchestrator owns rulings and acceptance; report decisions and gaps to it.
 - Never push or open a PR unless asked. Never quote secret values.
 
@@ -92,7 +93,7 @@ Public API and data-model impact
 Transaction, concurrency, idempotency boundary
 Empty / rejection / failure / timeout / fallback semantics
 Patterns to reuse; new abstractions and their present justification
-Foundation entry points used or introduced (FOUND-01) and the guard for each rule (FOUND-02)
+Foundation entry points used or introduced (FOUND-01); the hard gate for each checkable rule, scheduled first (FOUND-02)
 Change-locality boundary; cleanup of superseded code, config, tests, docs
 Verification evidence required
 ```

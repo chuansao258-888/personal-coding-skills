@@ -21,7 +21,7 @@ Create or update `AGENTS.md` (and, from Standard mode, `ENGINEERING_STANDARDS.md
 | Mode | Use for | Produce |
 |---|---|---|
 | **Lite** | scripts, quick prototypes, short-lived assignments | `.gitignore` audit + a one-page `AGENTS.md`: structure, commands, red lines |
-| **Standard** | regular engineering projects (default when unsure and the repo has real code) | Lite + `ENGINEERING_STANDARDS.md` (`CLEAN`…`EVID`, `DOC-01`) + knowledge ledger, branch, review, and checkpoint rules |
+| **Standard** | regular engineering projects (default when unsure and the repo has real code) | Lite + hard gates (Gate 4) + `ENGINEERING_STANDARDS.md` (`CLEAN`…`EVID`, `DOC-01`) + knowledge ledger, branch, review, and checkpoint rules |
 | **Full** | long-lived core projects, product delivery, acceptance-judged work | Standard + `DOC-02`–`DOC-06` documentation system + `DOC-07` PRD / Tech Spec / Test Report |
 
 State the chosen mode and why. Upgrade only with evidence (CI, multiple modules, contributors, a delivery or acceptance requirement) or the user's request.
@@ -65,6 +65,17 @@ Compare with `git ls-files` first: ignoring does not untrack. Never `git rm --ca
 5. Track the standard unless the user wants personal local policy; record the decision in `AGENTS.md`.
 
 The asset is a generation source; the repository-local copy is authoritative.
+
+## Gate 4: Hard gates (Standard and Full, highest priority)
+
+Rules that a tool can check are enforced by tools, not prose (`FOUND-02`). Set the gates up before writing the rest of the guidance:
+
+1. Detect the languages and choose the strongest tool for each: compile-time bans (Rust Clippy `disallowed-methods` with `-D warnings`, strict type checks), syntax-tree lint restriction rules (ESLint `no-restricted-syntax`/`no-restricted-imports`, ast-grep, Ruff banned APIs), and architecture tests. Configure restriction rules only, and make every message name the entry point to use.
+2. Add a ratchet scanner with a baseline taken from today's tree, plus repository hooks (pre-commit, commit-msg, pre-merge-commit) and an install script. Also add an agent-harness hook that blocks bypass flags ([gate catalogue](../cli-agent-orchestration/references/enforcement-gates.md)).
+3. Prove each gate: introduce one violation and show the non-zero exit, then remove it and show the pass. Record the raw output.
+4. Write the gate commands into `AGENTS.md` Build/Test and Red Lines. A new dependency needs a pinned version and a reason.
+
+If a gate cannot be installed, report the mode as incomplete instead of falling back to prose.
 
 ## Write AGENTS.md
 

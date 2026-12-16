@@ -38,6 +38,9 @@ Commands that could not be discovered: <NONE_OR_LIST>.
   payloads, or machine-specific paths.
 - Inspect `git status --short --branch` first; preserve unrelated changes.
 - Never push or open a PR unless the user asks.
+- [Standard+] Checkable rules are enforced by hard gates (`FOUND-02`): run
+  `<GATE_COMMAND>` before handoff; never bypass hooks, raise baselines, or
+  weaken a gate without the user's dated words.
 
 ## Context Loading Protocol [Standard+]
 

@@ -19,7 +19,7 @@ Each skill's rules live only in its own `SKILL.md`; this README only navigates.
 | 档位 | 适用 | 使用的规则 |
 |---|---|---|
 | Lite | 脚本、快速原型、短期作业 | `.gitignore` 与一页 `AGENTS.md` |
-| Standard | 常规工程项目 | 加 [`ENGINEERING_STANDARDS.md`](ENGINEERING_STANDARDS.md)（`CLEAN`…`EVID`、`DOC-01`，含基础层与门禁 `FOUND-01`–`FOUND-05`）、分支与评审规则 |
+| Standard | 常规工程项目 | 加 [`ENGINEERING_STANDARDS.md`](ENGINEERING_STANDARDS.md)（`CLEAN`…`EVID`、`DOC-01`，含基础层与门禁 `FOUND-01`–`FOUND-05`）、**硬门禁（lint、钩子、只减不增扫描，最高优先级）**、分支与评审规则 |
 | Full | 长期核心项目、产品交付、需验收项目 | 再加 `DOC-02`–`DOC-07` 文档体系与 PRD / Tech Spec / Test Report；有文档树时适用 `DOC-08` 按需加载 |
 
 ### 2. 工作流
@@ -114,7 +114,7 @@ Seven cooperating coding-agent skills for repository guidance, planning, impleme
 | Mode | For | Rules used |
 |---|---|---|
 | Lite | scripts, quick prototypes, short assignments | `.gitignore` and a one-page `AGENTS.md` |
-| Standard | regular engineering projects | adds [`ENGINEERING_STANDARDS.md`](ENGINEERING_STANDARDS.md) (`CLEAN`…`EVID`, `DOC-01`, including the foundation layer and gates `FOUND-01`–`FOUND-05`), branch and review rules |
+| Standard | regular engineering projects | adds [`ENGINEERING_STANDARDS.md`](ENGINEERING_STANDARDS.md) (`CLEAN`…`EVID`, `DOC-01`, including the foundation layer and gates `FOUND-01`–`FOUND-05`), **hard gates (lint, hooks, ratchet; highest priority)**, branch and review rules |
 | Full | long-lived core projects, product delivery, acceptance-judged work | adds the `DOC-02`–`DOC-07` documentation system and PRD / Tech Spec / Test Report; `DOC-08` progressive context loading applies whenever a documentation tree exists |
 
 ### 2. Workflow

@@ -13,6 +13,7 @@ Implement the approved scope faithfully, keep the change scoped, prove it with t
 - **Source of truth:** latest explicit user instruction > approved plan > implementation record > current code > reference behaviour > general practice.
 - **Intent:** never satisfy a difficulty by dropping, deferring, narrowing, or weakening a requested capability. If the plan and the latest user intent diverge, stop and ask.
 - **Standards:** read `AGENTS.md` and the applicable engineering standard; route to task-relevant glossary entries, ADRs, knowledge entries, and contracts through `DOC-08`; cite rule IDs.
+- **Hard gates first:** implement and prove the hard gates for the phase's checkable rules before feature code (`FOUND-02`); show each gate failing on a violation and passing after the fix.
 - **Context:** load the current plan and the contracts, specs, and tests it names; do not load unrelated contracts or the archive. Expand by real dependency when the change crosses module boundaries.
 - Never push or open a PR unless asked. Never quote secrets. Preserve unrelated changes.
 

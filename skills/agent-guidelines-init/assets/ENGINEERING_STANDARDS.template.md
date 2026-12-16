@@ -39,11 +39,13 @@ leave template instructions in a finalized project standard.
 When instructions conflict, use this order:
 
 1. Latest explicit user decision
-2. Accepted plan and phase contract
-3. Accepted architecture decision record
-4. This standard
-5. Existing local convention
-6. General preference
+2. Hard gates (`FOUND-02`): a checkable rule binds through its gate, and
+   generating that gate is the highest-priority work after the user's decisions
+3. Accepted plan and phase contract
+4. Accepted architecture decision record
+5. This standard
+6. Existing local convention
+7. General preference
 
 Every non-trivial plan must cite applicable rule IDs in an Architecture
 Contract. Implementations must provide Architecture Conformance Evidence.
@@ -269,11 +271,15 @@ useful later" is not sufficient.
 - When the project declares a foundation layer, it outranks the rest of this
   standard for its surface; only a later explicit user decision overrides it.
 
-### FOUND-02 Guard Or Not Landed
+### FOUND-02 Hard Gate First (Highest Priority)
 
-- Every machine-checkable foundation rule has a deterministic guard: a compiler
-  or linter ban, a scan test, an architecture test, or a size or geometry test.
-  A rule without a guard counts as not implemented.
+- Any rule a tool can check ships as a hard gate in the same change that
+  introduces it: a compiler or linter ban, a hook, a scan or architecture test,
+  or a size or geometry test that exits non-zero. Prose alone does not enforce
+  a checkable rule; a text-only checkable rule is a blocking review finding.
+- Generating, installing, and proving gates comes before other work in the
+  phase. A phase, plan, or project setup whose gates are missing is not done.
+- Only rules no tool can decide stay text, and they say why.
 - Prefer the strongest available tool: compile-time bans (for example Clippy
   `disallowed-methods`, typed error enums) over syntax-tree lint (ESLint
   `no-restricted-syntax`, ast-grep, Ruff banned APIs) over text scans.
