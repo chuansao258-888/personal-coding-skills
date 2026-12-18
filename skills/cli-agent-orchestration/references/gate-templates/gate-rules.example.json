@@ -1,0 +1,12 @@
+{
+  "rules": [
+    {
+      "id": "SAMPLE-01",
+      "include": ["src/**/*.ts", "src/**/*.tsx", "src/**/*.js"],
+      "exclude": ["**/*.test.*", "**/*.spec.*"],
+      "entryPoints": ["src/lib/log.ts"],
+      "patterns": ["\\bconsole\\.(log|warn|error)\\s*\\("],
+      "fix": "entry point src/lib/log.ts (log(level, message)): route logging through it; do not write a parallel helper"
+    }
+  ]
+}
