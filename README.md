@@ -57,7 +57,7 @@ flowchart TD
 | [`cross-review`](skills/cross-review/SKILL.md) | 六字段 Finding、仅 P1 阻塞、轮次上限、冻结复审与争议上抛；并核对 Documentation Contract 与文档/代码一致性 |
 | [`apply-review-fix`](skills/apply-review-fix/SKILL.md) | 在边界内最小修复 P1，返回 `READY_FOR_REVIEW` / `AUTO_CLOSE_CANDIDATE` / `DISPUTED` 等状态 |
 | [`feature-implementer`](skills/feature-implementer/SKILL.md) | 实现已接受的阶段、裁定或派工，交付 `IMPLEMENTED_PENDING_REVIEW`；只加载当前计划与相关契约，同阶段落实文档变更 |
-| [`cli-agent-orchestration`](skills/cli-agent-orchestration/SKILL.md) | 编排者掌握方向与验收，按不相交文件集并行派工，批量验证；把基础规则变成不可绕过的门禁（[门禁目录](skills/cli-agent-orchestration/references/enforcement-gates.md)） |
+| [`cli-agent-orchestration`](skills/cli-agent-orchestration/SKILL.md) | 编排者掌握方向与验收，按不相交文件集并行派工，批量验证；把基础规则变成不可绕过的门禁（[门禁目录](skills/cli-agent-orchestration/references/enforcement-gates.md)，含可运行模板与接入步骤） |
 | [`module-introduction`](skills/module-introduction/SKILL.md) | Brief / Deep / Interview 三档中文模块文档，按证据核验当前实现 |
 
 ### 4. 安装、链接、更新与发布
@@ -152,7 +152,7 @@ Only P1 blocks acceptance. From round 2 a re-review checks only the original P1s
 | [`cross-review`](skills/cross-review/SKILL.md) | Six-field findings, P1-only blocking, round limits, frozen re-review, escalation; also checks the Documentation Contract and document/code consistency |
 | [`apply-review-fix`](skills/apply-review-fix/SKILL.md) | Minimal in-boundary P1 fixes returning `READY_FOR_REVIEW`, `AUTO_CLOSE_CANDIDATE`, `DISPUTED`, and more |
 | [`feature-implementer`](skills/feature-implementer/SKILL.md) | Implements an accepted phase, ruling, or dispatch; hands off `IMPLEMENTED_PENDING_REVIEW`; loads only the current plan and related contracts and applies documentation changes in the same phase |
-| [`cli-agent-orchestration`](skills/cli-agent-orchestration/SKILL.md) | The orchestrator owns direction and acceptance, dispatches file-disjoint lanes, verifies per batch, and turns foundation rules into gates nobody can skip ([gate catalogue](skills/cli-agent-orchestration/references/enforcement-gates.md)) |
+| [`cli-agent-orchestration`](skills/cli-agent-orchestration/SKILL.md) | The orchestrator owns direction and acceptance, dispatches file-disjoint lanes, verifies per batch, and turns foundation rules into gates nobody can skip ([gate catalogue](skills/cli-agent-orchestration/references/enforcement-gates.md), with runnable templates and adoption steps) |
 | [`module-introduction`](skills/module-introduction/SKILL.md) | Brief / Deep / Interview Chinese module docs verified against current code |
 
 ### 4. Install, Link, Update, Publish
